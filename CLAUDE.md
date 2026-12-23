@@ -64,6 +64,7 @@ Canonical Agent Skills live in `.claude/skills/*/SKILL.md`. `.github/skills/*/SK
 - New issues are automatically added to the [Ozarkedge project board](https://github.com/users/dandc11/projects/1) by the `add-issues-to-project` Action — no manual step needed
 - Every new issue must get an appropriate label from the existing set (`bug`, `enhancement`, `documentation`, `devops`, `dependencies`, `sanity`, `audit`, `research`, `question`, `Studio`, `help wanted`) — don't leave issues unlabeled
 - Workflow: issue created → (when picked up) branch created off current `main` (`claude/{type}/issue-{N}-{slug}` for Claude, bare for humans) → commit/push → PR titled `Closes #{N}` → merge
+- **Wait for Copilot's review before calling a PR ready.** After opening a PR, Claude watches it (PR activity subscription or auto-fix) until Copilot's review arrives, usually 2–6 minutes. Claude then fixes or answers its comments in the same PR, so review fixes don't need a follow-up issue after merge. **Cap the wait at 15 minutes:** automatic Copilot reviews may no longer run, so if no Copilot review or `copilot-pull-request-reviewer` check run has appeared by then, report the PR as ready and say that no review arrived. Never hold a PR open waiting on a review that may not come.
 
 See `docs/BRANCH_AUTOMATION_SETUP.md` for full automation details.
 
