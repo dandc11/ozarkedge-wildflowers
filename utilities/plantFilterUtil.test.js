@@ -1,0 +1,150 @@
+import plants from '../tests/mocks/plant-index.json'
+
+import {
+  EMPTY_FILTERS,
+  filterPlants,
+  getActiveTags,
+  getAvailableColors,
+  getCountLabel,
+  hasActiveFilters,
+  parseFilters,
+  serializeFilters,
+  toggleBloomNow,
+  toggleMonth,
+} from './plantFilterUtil'
+
+const find = (filters, currentMonth = 1) =>
+  filterPlants(plants, { ...EMPTY_FILTERS, ...filters }, currentMonth)
+const leadNames = (list) => list.map((plant) => plant.plantName.commonName[0])
+const parse = (query) => parseFilters(new URLSearchParams(query))
+
+describe('filterPlants', () => {
+  it('lists every plant A-Z with no filters', () => {
+    const all = find({})
+    expect(all).toHaveLength(67)
+    expect(leadNames(all)[0]).toBe('Arkansas calamint')
+    expect(leadNames(all).at(-1)).toBe('Woodland Pinkroot')
+  })
+
+  it('matches part of any name, ignoring case', () => {
+    expect(leadNames(find({ q: 'MINT' }))).toEqual([
+      'Arkansas calamint',
+      'Hairy mountain mint',
+      'Slender mountain mint',
+      'Virginia mountain mint',
+      'White-Leaf Mountain Mint',
+    ])
+    expect(leadNames(find({ q: 'dogtooth' }))).toEqual(['Trout lily'])
+    expect(leadNames(find({ q: 'liatris asp' }))).toEqual(['Rough Blazing Star'])
+  })
+
+  it('ignores apostrophe style and hyphens', () => {
+    expect(leadNames(find({ q: 'widow’s' }))).toEqual(["Widow's cross"])
+    expect(leadNames(find({ q: 'gray headed' }))).toEqual(['Gray-headed coneflower'])
+  })
+
+  it.each([
+    [8, 38],
+    [10, 12],
+    [12, 2],
+  ])('finds the plants blooming in month %i', (month, count) => {
+    expect(find({ months: [month] })).toHaveLength(count)
+  })
+
+  it('narrows across groups', () => {
+    const purpleGlade = { colors: ['purple'], habitats: ['Glade'] }
+    expect(find(purpleGlade)).toHaveLength(18)
+    expect(find({ ...purpleGlade, months: [10] })).toHaveLength(4)
+  })
+
+  it('widens within a group', () => {
+    expect(find({ months: [10, 12] }).length).toBeGreaterThan(find({ months: [10] }).length)
+  })
+
+  it('uses the current month for "In bloom now"', () => {
+    expect(find({ bloomNow: true }, 8)).toHaveLength(38)
+  })
+
+  it('keeps old name links working', () => {
+    expect(leadNames(find(parse('names=Bee balm,Sedum pulchellum')))).toEqual([
+      'Bee balm',
+      "Widow's cross",
+    ])
+  })
+})
+
+describe('address round trip', () => {
+  it('restores what was written', () => {
+    const filters = {
+      ...EMPTY_FILTERS,
+      q: 'mint & sage',
+      months: [5, 6],
+      colors: ['white', 'purple'],
+      habitats: ['Grassland/Prairie'],
+    }
+    expect(parse(serializeFilters(filters))).toEqual(filters)
+  })
+
+  it('keeps old month links working', () => {
+    expect(serializeFilters(parse('months=5'))).toBe('months=5')
+  })
+
+  it('lets "In bloom now" replace months', () => {
+    expect(parse('bloom=now&months=5')).toMatchObject({ bloomNow: true, months: [] })
+  })
+
+  it('drops unknown values', () => {
+    expect(parse('months=0,13,x&colors=teal&habitats=Moon')).toEqual(EMPTY_FILTERS)
+  })
+
+  it('is empty when nothing is applied', () => {
+    expect(serializeFilters({ ...EMPTY_FILTERS, q: '  ' })).toBe('')
+  })
+})
+
+describe('toggles', () => {
+  it('ends "In bloom now" when a month is chosen', () => {
+    const next = toggleMonth({ ...EMPTY_FILTERS, bloomNow: true }, 3, 8)
+    expect(next).toMatchObject({ bloomNow: false, months: [3, 8] })
+  })
+
+  it('turns off the current month when pressed during "In bloom now"', () => {
+    const next = toggleMonth({ ...EMPTY_FILTERS, bloomNow: true }, 8, 8)
+    expect(next).toMatchObject({ bloomNow: false, months: [] })
+  })
+
+  it('replaces chosen months with "In bloom now"', () => {
+    const next = toggleBloomNow({ ...EMPTY_FILTERS, months: [3] })
+    expect(next).toMatchObject({ bloomNow: true, months: [] })
+  })
+})
+
+describe('labels and options', () => {
+  it('offers only colors some plant has', () => {
+    expect(getAvailableColors(plants).map(({ label }) => label)).toEqual([
+      'White',
+      'Blue',
+      'Purple',
+      'Pink',
+      'Red',
+      'Orange',
+      'Yellow',
+    ])
+  })
+
+  it('tags each filter and removes only that one', () => {
+    const tags = getActiveTags(parse('months=5&colors=pink&q=sage'))
+    expect(tags.map(({ label }) => label)).toEqual(['May', 'Pink'])
+    expect(tags[0].next).toMatchObject({ months: [], colors: ['pink'], q: 'sage' })
+  })
+
+  it('counts the search text as a filter', () => {
+    expect(hasActiveFilters({ ...EMPTY_FILTERS, q: 'sage' })).toBe(true)
+    expect(hasActiveFilters(EMPTY_FILTERS)).toBe(false)
+  })
+
+  it('words the count', () => {
+    expect(getCountLabel(67, 67, false)).toBe('67 plants')
+    expect(getCountLabel(1, 67, true)).toBe('1 of 67 plants')
+  })
+})

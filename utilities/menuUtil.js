@@ -73,9 +73,16 @@ export const formatAddedDate = (isoDate) => {
   })
 }
 
-const normalize = (text = '') =>
+/**
+ * Prepares a plant name or search text for comparison: case, hyphens, spacing and
+ * apostrophe style are ignored.
+ * @param {string} [text] - The name or search text
+ * @returns {string} The comparable form
+ */
+export const normalizeSearchText = (text = '') =>
   text
     .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/[-\u2010-\u2015]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -86,7 +93,7 @@ const normalize = (text = '') =>
  * -1 = no match.
  */
 const scoreName = (name, query) => {
-  const normalized = normalize(name)
+  const normalized = normalizeSearchText(name)
   if (normalized.startsWith(query)) return 0
   if (normalized.split(' ').some((word) => word.startsWith(query))) return 1
   return normalized.includes(query) ? 2 : -1
@@ -105,7 +112,7 @@ const scoreName = (name, query) => {
  *   match was on a name already displayed
  */
 export const searchPlants = (plants = [], query = '', limit = MAX_SEARCH_RESULTS) => {
-  const normalizedQuery = normalize(query)
+  const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
   return plants
