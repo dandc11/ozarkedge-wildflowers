@@ -217,10 +217,12 @@ const WorkbenchClient = () => {
       <Harness title="PlantImageCard">
         <PlantImageCard
           image={{ ...IMG_TALL }}
-          titleText="Hoary puccoon"
-          plantName={{ commonName: 'Hoary puccoon', botanicalName: 'Lithospermum canescens' }}
-          floweringMonths={[3, 4, 5]}
-          habitatType={['Glade', 'Woodland']}
+          plantName={{
+            commonName: ['Hoary puccoon', 'Orange puccoon'],
+            botanicalName: ['Lithospermum canescens'],
+          }}
+          floweringMonths={[3, 4, 8]}
+          habitatType={['Glade', 'Woodland', 'Grassland/Prairie', 'Savanna']}
         />
       </Harness>
 

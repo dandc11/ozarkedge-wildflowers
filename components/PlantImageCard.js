@@ -1,65 +1,49 @@
 import React from 'react'
 import cx from 'classnames'
+import { stegaClean } from '@sanity/client/stega'
 
 import ResponsiveImage from './ResponsiveImage'
 import PlantName from './PlantName'
 import { formatBloomMonths } from '../utilities/menuUtil'
 
-const PlantImageCard = React.memo(
-  ({
-    className = '',
-    image,
-    titleText,
-    flowerColor,
-    floweringMonths = [],
-    habitatType,
-    imagePosition,
-    plantName,
-  }) => {
-    const imageComponent = (
-      <div className="img-card-img">
-        <ResponsiveImage
-          alt={titleText}
-          disableHover={true}
-          figureClassName="w-full h-full"
-          image={image}
-          showCaption={false}
-          height={200}
-          width={150}
-        />
-      </div>
-    )
+// Shorter label on the card only, so four habitats fit on one line
+const SHORT_HABITAT_LABELS = { 'Grassland/Prairie': 'Prairie' }
 
-    const containerClasses = cx('img-card ', className)
+const shortHabitat = (habitat) => SHORT_HABITAT_LABELS[stegaClean(habitat)] ?? habitat
+
+const PlantImageCard = React.memo(
+  ({ className = '', image, floweringMonths, habitatType, plantName }) => {
+    const months = formatBloomMonths(floweringMonths ?? [])
+    const habitats = [habitatType].flat().filter(Boolean).map(shortHabitat).join(' · ')
 
     return (
-      <div className={containerClasses}>
-        {imagePosition !== 'right' && imageComponent}
+      <div className={cx('img-card', className)}>
+        <div className="img-card-img">
+          {image?.asset?._ref && (
+            <ResponsiveImage
+              alt=""
+              disableHover
+              figureClassName="w-full h-full"
+              image={image}
+              showCaption={false}
+              sizes="(width >= 600px) 126px, 96px"
+              height={400}
+              width={300}
+            />
+          )}
+        </div>
         <div className="img-card-description">
-          {/* <h2 className='text-base text-display mb-xs'>{titleText}</h2> */}
           <PlantName
-            className="img-card-heading text-display"
-            topNameClassName="text-display text-left "
-            bottomNameClassName="text-left fs-xs"
             plantName={plantName}
             headingLevel={3}
             showBotanicalName={true}
-            showSeparator={true}
+            showSeparator={false}
           />
-          <div className="flex flex-wrap">
-            <p className="img-card-body fs-xs font-body">
-              <span className="flowering uppercase">
-                {' '}
-                {formatBloomMonths(floweringMonths ?? [])}{' '}
-              </span>{' '}
-              <span className="habitats">
-                {' '}
-                {Array.isArray(habitatType) ? habitatType.join(', ') : habitatType}{' '}
-              </span>
-            </p>
+          <div className="img-card-facts">
+            {months && <p className="img-card-months">{months}</p>}
+            {habitats && <p className="img-card-habitats">{habitats}</p>}
           </div>
         </div>
-        {imagePosition === 'right' && imageComponent}
       </div>
     )
   },
