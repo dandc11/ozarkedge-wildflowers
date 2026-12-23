@@ -31,7 +31,7 @@ describe('PlantImageCard Integration', () => {
 
     expect(screen.getByText('Wild Bergamot')).toBeInTheDocument()
     expect(screen.getByText('Monarda fistulosa')).toBeInTheDocument()
-    expect(screen.getByText('May—Jul')).toBeInTheDocument()
+    expect(screen.getByText('May–Jul')).toBeInTheDocument()
     expect(screen.getByText('Prairie, Savanna')).toBeInTheDocument()
     expect(screen.getByTestId('responsive-image')).toHaveTextContent('IMAGE:Wild Bergamot')
   })

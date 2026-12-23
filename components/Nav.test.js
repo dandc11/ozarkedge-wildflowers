@@ -174,8 +174,8 @@ describe('Nav', () => {
         'href',
         '/native-plants/glade-onion',
       )
-      expect(within(blooming).getByText('Sep—Nov')).toBeInTheDocument()
-      expect(within(blooming).getByText('Oct, Nov')).toBeInTheDocument()
+      expect(within(blooming).getByText('Sep–Nov')).toBeInTheDocument()
+      expect(within(blooming).getByText('Oct–Nov')).toBeInTheDocument()
       expect(
         within(blooming).getByRole('link', { name: /All 12.*blooming in October/ }),
       ).toHaveAttribute('href', '/native-plants?months=10')

@@ -3,7 +3,7 @@ import cx from 'classnames'
 
 import ResponsiveImage from './ResponsiveImage'
 import PlantName from './PlantName'
-import { MONTH_NAMES_MAP } from '../utilities/constants'
+import { formatBloomMonths } from '../utilities/menuUtil'
 
 const PlantImageCard = React.memo(
   ({
@@ -32,17 +32,6 @@ const PlantImageCard = React.memo(
 
     const containerClasses = cx('img-card ', className)
 
-    const getMonthNames = () => {
-      const monthNames = floweringMonths.map(
-        (monthIndex) => MONTH_NAMES_MAP.get(monthIndex).abbreviation,
-      )
-      if (monthNames.length > 2) {
-        return `${monthNames[0]}—${monthNames[monthNames.length - 1]}`
-      } else {
-        return monthNames.join(', ')
-      }
-    }
-
     return (
       <div className={containerClasses}>
         {imagePosition !== 'right' && imageComponent}
@@ -59,7 +48,10 @@ const PlantImageCard = React.memo(
           />
           <div className="flex flex-wrap">
             <p className="img-card-body fs-xs font-body">
-              <span className="flowering uppercase"> {floweringMonths && getMonthNames()} </span>{' '}
+              <span className="flowering uppercase">
+                {' '}
+                {formatBloomMonths(floweringMonths ?? [])}{' '}
+              </span>{' '}
               <span className="habitats">
                 {' '}
                 {Array.isArray(habitatType) ? habitatType.join(', ') : habitatType}{' '}

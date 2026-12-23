@@ -21,9 +21,9 @@ export const getPrimaryCommonName = (plantName) =>
   titleCase(toArray(plantName?.commonName)[0] ?? '')
 
 /**
- * Formats flowering months for the menu: runs of three or more consecutive
- * months become a range ("Sep—Nov"), shorter runs a list ("Oct, Nov"). A run may
- * wrap the year end ("Nov—Jan"). Twelve months reads "All year".
+ * Formats flowering months for plant cards and the menu: consecutive months
+ * become a range ("May–Jun, Dec"), so gaps always show. A range may wrap the
+ * year end ("Nov–Jan"). Twelve months reads "All year".
  * @param {number[]} [months] - Month numbers 1-12, in any order
  * @returns {string} The formatted text, or an empty string when no valid month exists
  */
@@ -48,8 +48,8 @@ export const formatBloomMonths = (months = []) => {
 
   return runs
     .map((run) =>
-      run.length >= 3
-        ? `${monthAbbreviation(run[0])}—${monthAbbreviation(run[run.length - 1])}`
+      run.length >= 2
+        ? `${monthAbbreviation(run[0])}–${monthAbbreviation(run[run.length - 1])}`
         : run.map(monthAbbreviation).join(', '),
     )
     .join(', ')

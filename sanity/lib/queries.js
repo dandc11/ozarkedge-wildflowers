@@ -181,7 +181,10 @@ export const GET_NATIVE_PLANT_LIST_DATA_QUERY = groq`*[ _type == "nativePlant"]{
   floweringMonths[],
   flowerColor[],
   habitatType, 
-  plantName,
+  plantName {
+    commonName,
+    botanicalName
+  },
   previewImage {
     ...,
     "palette": asset->metadata.palette,
