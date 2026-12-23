@@ -23,14 +23,15 @@ import PlantImageCard from './PlantImageCard'
  *
  * @param {Object} props - The props object.
  * @param {Array} props.nativePlantList - The list of native plants.
+ * @param {number} [props.currentMonth] - The server's month, so server and browser
+ *   renders agree.
  * @returns {JSX.Element}
  */
-const PlantListGrid = ({ nativePlantList }) => {
+const PlantListGrid = ({ nativePlantList, currentMonth = getCurrentMonthNumber() }) => {
   const [filters, setFilters] = useUrlFilters()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const resultsRef = useRef(null)
   const { barRef, sentinelRef, dockRef, isPinned } = usePinnedFilters()
-  const currentMonth = getCurrentMonthNumber()
 
   const colorOptions = useMemo(() => getAvailableColors(nativePlantList), [nativePlantList])
   const plants = filterPlants(nativePlantList, filters, currentMonth)

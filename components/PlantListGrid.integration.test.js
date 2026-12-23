@@ -12,10 +12,9 @@ import {
   within,
 } from '../tests/utils/test-utils'
 import plants from '../tests/mocks/plant-index.json'
+import { EMPTY_FILTERS, filterPlants } from '../utilities/plantFilterUtil'
 
 import PlantListGrid from './PlantListGrid'
-
-jest.mock('./CustomLink', () => ({ children }) => <>{children}</>)
 
 jest.mock('./PlantImageCard', () => ({ plantName }) => (
   <div data-testid="plant-card">{plantName.commonName[0]}</div>
@@ -55,6 +54,18 @@ describe('PlantListGrid', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
   })
 
+  it('links every card to its plant page', () => {
+    renderGrid()
+
+    const hrefs = screen
+      .getAllByTestId('plant-card')
+      .map((card) => card.closest('a').getAttribute('href'))
+    const expected = filterPlants(plantList, EMPTY_FILTERS, 1).map(
+      (plant) => `/native-plants/${plant.slug.current}`,
+    )
+    expect(hrefs).toEqual(expected)
+  })
+
   it('updates the list with every letter typed', () => {
     renderGrid()
     search('mint')
@@ -79,12 +90,44 @@ describe('PlantListGrid', () => {
     expect(document.activeElement).toHaveClass('plant-results')
   })
 
-  it('shows the count beside the search label only while More filters is open', () => {
+  it('marks the count beside the search label while More filters is open', () => {
     const { container } = renderGrid()
-    expect(container.querySelector('.plant-search-count')).not.toBeInTheDocument()
+    const count = container.querySelector('.plant-search-count')
+    expect(count).toHaveTextContent('67 plants')
+    expect(count).not.toHaveClass('is-open')
 
     openMore()
-    expect(container.querySelector('.plant-search-count')).toHaveTextContent('67 plants')
+    expect(count).toHaveClass('is-open')
+  })
+
+  it("uses the server's month for In bloom now", () => {
+    render(<PlantListGrid nativePlantList={plantList} currentMonth={12} />)
+    press('In bloom now')
+
+    expect(screen.getByRole('button', { name: 'December' })).toHaveAttribute('aria-pressed', 'true')
+    expect(cardCount()).toBe(2)
+  })
+
+  it('keeps other address parameters when filters change or clear', () => {
+    setUrl('utm_source=newsletter')
+    renderGrid()
+    press('December')
+    expect(window.location.search).toBe('?utm_source=newsletter&months=12')
+
+    press('Clear all')
+    expect(window.location.search).toBe('?utm_source=newsletter')
+  })
+
+  it('drops a pending search write once the address has moved on', () => {
+    jest.useFakeTimers()
+    renderGrid()
+    search('mint')
+    // Back or Forward, before the grid has re-rendered
+    setUrl('months=12')
+    act(() => jest.runAllTimers())
+
+    expect(window.location.search).toBe('?months=12')
+    jest.useRealTimers()
   })
 
   it('closes More filters with Escape and returns focus to its button', () => {

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
-import { parseFilters, serializeFilters } from '../utilities/plantFilterUtil'
+import { mergeFilterQuery, parseFilters, serializeFilters } from '../utilities/plantFilterUtil'
 
 // Safari rejects rapid history updates, so wait for typing to pause
 const WRITE_DELAY_MS = 250
@@ -41,12 +41,17 @@ const useUrlFilters = () => {
     if (query === writtenQuery) return undefined
 
     let timer = null
+    const address = () => `${window.location.pathname}${window.location.search}`
+    const scheduledFrom = address()
     const write = () => {
       clearTimeout(timer)
       window.removeEventListener('click', write, true)
+      // Back or Forward got there first: leave the entry it opened alone
+      if (address() !== scheduledFrom) return
       setWrittenQuery(query)
-      const { pathname, hash } = window.location
-      window.history.replaceState(null, '', `${pathname}${query ? `?${query}` : ''}${hash}`)
+      const { pathname, search, hash } = window.location
+      const merged = mergeFilterQuery(search, filters)
+      window.history.replaceState(null, '', `${pathname}${merged ? `?${merged}` : ''}${hash}`)
     }
 
     if (isOnlySearchTextNew(filters, writtenQuery)) {

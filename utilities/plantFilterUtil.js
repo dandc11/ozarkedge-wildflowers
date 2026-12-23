@@ -13,6 +13,21 @@ export const EMPTY_FILTERS = Object.freeze({
   bloomNow: false,
 })
 
+// `names` links made before these names were split or corrected in Sanity
+const FORMER_NAMES = new Map(
+  [
+    ["Baldwin's or Western Ironweed", "Baldwin's ironweed"],
+    ['Curlytop or Arkansas Ironweed', 'Curlytop ironweed'],
+    ['Trout lily or Dogtooth violet', 'Trout lily'],
+    ['Showy Beardongue', 'Showy Beardtongue'],
+    ['Palafoxia', 'Small Palafox'],
+  ].map(([former, current]) => [normalizeSearchText(former), normalizeSearchText(current)]),
+)
+const currentName = (name) => {
+  const normalized = normalizeSearchText(name)
+  return FORMER_NAMES.get(normalized) ?? normalized
+}
+
 const toArray = (value) => [value].flat().filter(Boolean)
 const cleanValues = (value) => toArray(value).map((item) => stegaClean(item))
 const commonNamesOf = (plant) => cleanValues(plant?.plantName?.commonName)
@@ -61,6 +76,21 @@ export const serializeFilters = (filters) => {
     if (filters[key].length) params.set(key, filters[key].join(','))
   }
   return params.toString().replaceAll('%2C', ',')
+}
+
+const FILTER_PARAMS = ['q', 'bloom', 'names', 'months', 'colors', 'habitats']
+
+/**
+ * Puts the filters into an existing address query, keeping parameters that are not
+ * filters, such as campaign tags.
+ * @param {string} search - The current query, with or without a leading "?"
+ * @param {typeof EMPTY_FILTERS} filters - The filters
+ * @returns {string} The query without a leading "?", or an empty string
+ */
+export const mergeFilterQuery = (search, filters) => {
+  const others = new URLSearchParams(search)
+  FILTER_PARAMS.forEach((key) => others.delete(key))
+  return [others.toString(), serializeFilters(filters)].filter(Boolean).join('&')
 }
 
 const toggle = (values, value) =>
@@ -124,10 +154,7 @@ export const filterPlants = (plants, filters, currentMonth) => {
     .filter(
       (plant) =>
         (!query || allNamesOf(plant).some((name) => normalizeSearchText(name).includes(query))) &&
-        matchesAny(
-          filters.names.map(normalizeSearchText),
-          allNamesOf(plant).map(normalizeSearchText),
-        ) &&
+        matchesAny(filters.names.map(currentName), allNamesOf(plant).map(normalizeSearchText)) &&
         matchesAny(months, cleanValues(plant.floweringMonths).map(Number)) &&
         matchesAny(filters.colors, cleanValues(plant.flowerColor)) &&
         matchesAny(filters.habitats, cleanValues(plant.habitatType)),

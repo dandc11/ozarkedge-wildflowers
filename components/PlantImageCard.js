@@ -10,7 +10,11 @@ import PlantName from './PlantName'
 // Shorter label on the card only, so four habitats fit on one line
 const SHORT_HABITAT_LABELS = { 'Grassland/Prairie': 'Prairie' }
 
-const shortHabitat = (habitat) => SHORT_HABITAT_LABELS[stegaClean(habitat)] ?? habitat
+// Only the visible words are replaced, so the Visual Editing marker survives
+const shortHabitat = (habitat) => {
+  const text = stegaClean(habitat)
+  return SHORT_HABITAT_LABELS[text] ? habitat.replace(text, SHORT_HABITAT_LABELS[text]) : habitat
+}
 
 const PlantImageCard = React.memo(
   ({ className = '', image, floweringMonths, habitatType, plantName }) => {

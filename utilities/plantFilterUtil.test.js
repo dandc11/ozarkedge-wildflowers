@@ -105,6 +105,18 @@ describe('filterPlants with Visual Editing markers', () => {
   })
 })
 
+describe('old names links', () => {
+  it.each([
+    ["names=Baldwin's%20or%20Western%20Ironweed", "Baldwin's ironweed"],
+    ['names=Curlytop%20or%20Arkansas%20Ironweed', 'Curlytop ironweed'],
+    ['names=Trout%20lily%20or%20Dogtooth%20violet', 'Trout lily'],
+    ['names=Showy%20Beardongue', 'Showy Beardtongue'],
+    ['names=Palafoxia', 'Small Palafox'],
+  ])('finds the plant for ?%s', (query, leadName) => {
+    expect(leadNames(find(parse(query)))).toEqual([leadName])
+  })
+})
+
 describe('address round trip', () => {
   it('restores what was written', () => {
     const filters = {

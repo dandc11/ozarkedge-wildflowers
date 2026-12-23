@@ -20,8 +20,8 @@
       background: linear-gradient(
         90deg,
         rgb(0 0 0 / 0.55),
-        rgb(0 0 0 / 0.5) 60%,
-        rgb(0 0 0 / 0) 85%
+        /* to the title's right edge */ rgb(0 0 0 / 0.5) calc(var(--sp-4) + 13.5rem),
+        rgb(0 0 0 / 0) 100%
       );
       pointer-events: none;
     }
@@ -213,6 +213,7 @@
   }
 
   .plant-search-count {
+    display: none;
     font-weight: var(--fw-700);
   }
 
@@ -437,13 +438,21 @@
   @media (width < 600px) {
     .plant-filters > .filter-months,
     .plant-filters > .plant-filters-more,
-    .filter-more,
-    .plant-search-count {
+    .filter-more {
       display: none;
+    }
+
+    /* The keyboard can cover the count below the panel */
+    .plant-search:focus-within .plant-search-count {
+      display: inline;
     }
   }
 
   @media (width >= 600px) {
+    .plant-search-count.is-open {
+      display: inline;
+    }
+
     .filter-sheet-button {
       display: none;
     }

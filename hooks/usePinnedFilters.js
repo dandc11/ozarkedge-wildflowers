@@ -36,29 +36,32 @@ const usePinnedFilters = () => {
 
     const more = panel.querySelector('.plant-filters-more')
     let width = window.innerWidth
+    let sticks = false
 
     const measure = () => {
       // Read the panel's resting height with the compact styles lifted
       dock.classList.remove('is-pinned')
       dock.style.removeProperty('--dock-height')
-      const restingHeight = dock.offsetHeight
+      // An open "More filters" covers the cards, so it adds nothing to the held height
+      const moreHeight = more?.offsetHeight ?? 0
+      const gap = moreHeight ? parseFloat(getComputedStyle(panel).rowGap) || 0 : 0
+      const restingHeight = dock.offsetHeight - moreHeight - gap
       dock.classList.add('is-pinned')
       dock.style.setProperty('--dock-height', `${restingHeight}px`)
       // Keeps a focused card out from under the pinned bars. "More filters" is left
       // out because it closes when focus reaches the cards.
-      const sticks = getComputedStyle(dock).position === 'sticky'
-      const moreHeight = more?.offsetHeight ?? 0
-      const covered = barRef.current.offsetHeight + (sticks ? panel.offsetHeight - moreHeight : 0)
+      sticks = getComputedStyle(dock).position === 'sticky'
+      const compactMore = more?.offsetHeight ?? 0
+      const covered = barRef.current.offsetHeight + (sticks ? panel.offsetHeight - compactMore : 0)
       root.style.setProperty('--pinned-offset', `${covered}px`)
     }
-    // Mobile browsers also resize as their toolbars move, which changes nothing here
+    // Mobile browsers also resize as their toolbars move, which changes nothing
+    // here unless it stops or starts the filters sticking
     const remeasure = () => {
-      if (window.innerWidth === width) return
+      const nowSticks = getComputedStyle(dock).position === 'sticky'
+      if (window.innerWidth === width && nowSticks === sticks) return
       width = window.innerWidth
-      // An open "More filters" covers the cards, so it adds nothing to the held height
-      more?.style.setProperty('display', 'none')
       measure()
-      more?.style.removeProperty('display')
     }
 
     measure()

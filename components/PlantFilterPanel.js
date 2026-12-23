@@ -17,7 +17,8 @@ const MORE_FILTERS_ID = 'plant-more-filters'
  * @param {number} props.currentMonth - Today's month number.
  * @param {Array} props.colorOptions - Colors at least one plant has.
  * @param {number} props.matchCount - How many plants match.
- * @param {string} props.countLabel - The result count, shown while "More filters" is open.
+ * @param {string} props.countLabel - The result count, shown beside the search
+ *   label while "More filters" is open, or on phones while typing.
  * @param {boolean} props.isMoreOpen - Whether color and habitat are showing.
  * @param {(isOpen: boolean) => void} props.onMoreOpenChange - Opens or closes them.
  * @param {(filters: Object) => void} props.onChange - Receives the new filters.
@@ -61,7 +62,9 @@ const PlantFilterPanel = ({
         <div className="plant-search">
           <div className="plant-search-label">
             <label htmlFor="plant-search">Search by name</label>
-            {isMoreOpen && <span className="plant-search-count">{countLabel}</span>}
+            <span className={cx('plant-search-count', { 'is-open': isMoreOpen })}>
+              {countLabel}
+            </span>
           </div>
           <input
             ref={searchRef}

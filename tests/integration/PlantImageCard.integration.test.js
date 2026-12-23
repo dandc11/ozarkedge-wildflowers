@@ -1,6 +1,9 @@
 /** @jest-environment jsdom */
 
+import { TextEncoder } from 'util'
+
 import React from 'react'
+import { vercelStegaClean, vercelStegaCombine } from '@vercel/stega'
 
 // eslint-disable-next-line import/order
 import { render, screen } from '../utils/test-utils'
@@ -11,9 +14,28 @@ jest.mock('../../components/ResponsiveImage', () => ({
   default: ({ alt }) => <div data-testid="responsive-image">IMAGE:{alt}</div>,
 }))
 
+// The real cleaner; jest.setup.js replaces it with a no-op
+jest.mock('@sanity/client/stega', () => ({
+  stegaClean: (value) => jest.requireActual('@vercel/stega').vercelStegaClean(value),
+}))
+
 import PlantImageCard from '../../components/PlantImageCard'
 
+// jsdom has none, and vercelStegaCombine needs it
+global.TextEncoder = TextEncoder
+
 describe('PlantImageCard Integration', () => {
+  it('keeps the Visual Editing marker on a shortened habitat', () => {
+    const marked = vercelStegaCombine('Grassland/Prairie', { href: '/edit' })
+    const { container } = render(
+      <PlantImageCard plantName={{ commonName: ['Bee balm'] }} habitatType={[marked]} />,
+    )
+
+    const { textContent } = container.querySelector('.img-card-habitats')
+    expect(vercelStegaClean(textContent)).toBe('Prairie')
+    expect(textContent).toBe(marked.replace('Grassland/Prairie', 'Prairie'))
+  })
+
   it('renders plant name, months, and habitat', () => {
     render(
       <PlantImageCard

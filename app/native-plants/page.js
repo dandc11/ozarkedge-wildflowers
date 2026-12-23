@@ -12,6 +12,7 @@ import {
 import { sanityFetch } from '../../sanity/lib/sanity.live'
 import { urlForImage } from '../../sanity/lib/sanity.image'
 import { editAttribute } from '../../sanity/lib/editAttribute'
+import { getCurrentMonthNumber } from '../../utilities/helperUtil'
 
 /**
  * Generates metadata for the native plants list page.
@@ -91,7 +92,10 @@ const NativePlantPage = async () => {
           </span>
         </h1>
       </div>
-      <PlantListGridWrapper nativePlantList={nativePlantList} />
+      <PlantListGridWrapper
+        nativePlantList={nativePlantList}
+        currentMonth={getCurrentMonthNumber()}
+      />
     </div>
   )
 }
