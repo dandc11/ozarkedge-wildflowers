@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /**
  * Tracks whether the filter panel has reached the pinned bar. While pinned, the
@@ -28,11 +28,14 @@ const usePinnedFilters = () => {
     }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dock = dockRef.current
     const panel = dock.firstElementChild
     const root = document.documentElement
     if (!isPinned) return undefined
+
+    const more = panel.querySelector('.plant-filters-more')
+    let width = window.innerWidth
 
     const measure = () => {
       // Read the panel's resting height with the compact styles lifted
@@ -41,15 +44,27 @@ const usePinnedFilters = () => {
       const restingHeight = dock.offsetHeight
       dock.classList.add('is-pinned')
       dock.style.setProperty('--dock-height', `${restingHeight}px`)
-      // Keeps a focused card out from under the pinned bars
+      // Keeps a focused card out from under the pinned bars. "More filters" is left
+      // out because it closes when focus reaches the cards.
       const sticks = getComputedStyle(dock).position === 'sticky'
-      const covered = barRef.current.offsetHeight + (sticks ? panel.offsetHeight : 0)
+      const moreHeight = more?.offsetHeight ?? 0
+      const covered = barRef.current.offsetHeight + (sticks ? panel.offsetHeight - moreHeight : 0)
       root.style.setProperty('--pinned-offset', `${covered}px`)
     }
+    // Mobile browsers also resize as their toolbars move, which changes nothing here
+    const remeasure = () => {
+      if (window.innerWidth === width) return
+      width = window.innerWidth
+      // An open "More filters" covers the cards, so it adds nothing to the held height
+      more?.style.setProperty('display', 'none')
+      measure()
+      more?.style.removeProperty('display')
+    }
+
     measure()
-    window.addEventListener('resize', measure)
+    window.addEventListener('resize', remeasure)
     return () => {
-      window.removeEventListener('resize', measure)
+      window.removeEventListener('resize', remeasure)
       dock.style.removeProperty('--dock-height')
       root.style.removeProperty('--pinned-offset')
     }

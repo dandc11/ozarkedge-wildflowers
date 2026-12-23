@@ -52,7 +52,6 @@ export const GET_PLANT_LIST_PAGE_DATA_QUERY = groq`
   _type,
   pageTitle,
   metaDescription,
-  menuButtonColor,
   mainImage {
     ...,
     "palette": asset->metadata.palette,

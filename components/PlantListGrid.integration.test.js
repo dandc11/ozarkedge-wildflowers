@@ -21,10 +21,15 @@ jest.mock('./PlantImageCard', () => ({ plantName }) => (
   <div data-testid="plant-card">{plantName.commonName[0]}</div>
 ))
 
-let queryString = ''
+// useSearchParams reads the jsdom URL, as Next.js does after history.replaceState,
+// so the grid's own URL writes are visible on the next render.
 jest.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(queryString),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }))
+
+// Stand-in for a navigation to /native-plants with the given query string
+const setUrl = (query) =>
+  window.history.replaceState(null, '', `/native-plants${query ? `?${query}` : ''}`)
 
 const plantList = plants.map((plant, index) => ({ ...plant, slug: { current: `plant-${index}` } }))
 
@@ -38,8 +43,7 @@ const openMore = () => press(/^More filters/)
 
 describe('PlantListGrid', () => {
   beforeEach(() => {
-    queryString = ''
-    window.history.replaceState(null, '', '/native-plants')
+    setUrl('')
   })
 
   it('lists every plant and announces the count from one place', () => {
@@ -112,7 +116,7 @@ describe('PlantListGrid', () => {
   })
 
   it('applies the filters in the address', () => {
-    queryString = 'months=12'
+    setUrl('months=12')
     renderGrid()
 
     expect(cardCount()).toBe(2)
@@ -166,6 +170,52 @@ describe('PlantListGrid', () => {
 
       expect(cardCount()).toBe(5)
     })
+  })
+
+  it('follows later URL changes while staying mounted, clearing filters the URL drops', () => {
+    setUrl('months=10&colors=purple')
+    const { rerender } = renderGrid()
+
+    // The menu's "All n" link for a new month
+    setUrl('months=12')
+    rerender(<PlantListGrid nativePlantList={plantList} />)
+    expect(cardCount()).toBe(2)
+
+    // The menu's "All plants A–Z" link
+    setUrl('')
+    rerender(<PlantListGrid nativePlantList={plantList} />)
+    expect(cardCount()).toBe(67)
+  })
+
+  it('resets picked filters and their controls when a menu link opens the bare page', () => {
+    const { rerender } = renderGrid()
+    openMore()
+    press('Purple')
+    press('Glade')
+
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('colors')).toBe('purple')
+    expect(params.get('habitats')).toBe('Glade')
+    // The grid sees its own write before any link is followed
+    rerender(<PlantListGrid nativePlantList={plantList} />)
+
+    setUrl('')
+    rerender(<PlantListGrid nativePlantList={plantList} />)
+
+    expect(cardCount()).toBe(67)
+    expect(screen.getByRole('button', { name: 'Purple' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Glade' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('writes pending search text before a click can navigate', () => {
+    jest.useFakeTimers()
+    renderGrid()
+    search('mint')
+    expect(window.location.search).toBe('')
+
+    fireEvent.click(screen.getAllByTestId('plant-card')[0])
+    expect(window.location.search).toBe('?q=mint')
+    jest.useRealTimers()
   })
 
   it('offers Clear all when nothing matches', () => {

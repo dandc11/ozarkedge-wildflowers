@@ -9,6 +9,11 @@ const WRITE_DELAY_MS = 250
 
 const normalizeQuery = (query) => serializeFilters(parseFilters(new URLSearchParams(query)))
 
+const isOnlySearchTextNew = (filters, writtenQuery) => {
+  const written = parseFilters(new URLSearchParams(writtenQuery))
+  return serializeFilters({ ...filters, q: '' }) === serializeFilters({ ...written, q: '' })
+}
+
 /**
  * Keeps the plant filters and the page address in step. Changes replace the
  * current history entry, so typing adds no Back-button steps.
@@ -34,12 +39,28 @@ const useUrlFilters = () => {
   useEffect(() => {
     const query = serializeFilters(filters)
     if (query === writtenQuery) return undefined
-    const timer = setTimeout(() => {
+
+    let timer = null
+    const write = () => {
+      clearTimeout(timer)
+      window.removeEventListener('click', write, true)
       setWrittenQuery(query)
       const { pathname, hash } = window.location
       window.history.replaceState(null, '', `${pathname}${query ? `?${query}` : ''}${hash}`)
-    }, WRITE_DELAY_MS)
-    return () => clearTimeout(timer)
+    }
+
+    if (isOnlySearchTextNew(filters, writtenQuery)) {
+      timer = setTimeout(write, WRITE_DELAY_MS)
+      // Write before a link click starts navigating: a later history update cancels it
+      window.addEventListener('click', write, true)
+    } else {
+      write()
+    }
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('click', write, true)
+    }
   }, [filters, writtenQuery])
 
   return [filters, useCallback((next) => setFilters(next), [])]

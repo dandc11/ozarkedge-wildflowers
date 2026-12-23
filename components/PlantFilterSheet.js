@@ -12,6 +12,7 @@ import { ColorFilter, HabitatFilter, MonthFilter } from './PlantFilterGroups'
  * @param {number} props.currentMonth - Today's month number.
  * @param {Array} props.colorOptions - Colors at least one plant has.
  * @param {number} props.matchCount - How many plants match.
+ * @param {string} props.countLabel - The result count, announced while the sheet is open.
  * @param {(filters: Object) => void} props.onChange - Receives the new filters.
  * @param {() => void} props.onClose - Called once the sheet has closed.
  * @returns {JSX.Element}
@@ -21,6 +22,7 @@ const PlantFilterSheet = ({
   currentMonth,
   colorOptions,
   matchCount,
+  countLabel,
   onChange,
   onClose,
 }) => {
@@ -30,6 +32,12 @@ const PlantFilterSheet = ({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog.open) dialog.showModal()
+
+    // The wide layout shows these filters in the panel
+    const wide = window.matchMedia?.('(width >= 600px)')
+    const closeWhenWide = () => wide.matches && dialog.close()
+    wide?.addEventListener('change', closeWhenWide)
+    return () => wide?.removeEventListener('change', closeWhenWide)
   }, [])
 
   // A click on the backdrop lands on the dialog element itself
@@ -49,6 +57,10 @@ const PlantFilterSheet = ({
       onClose={onClose}
     >
       <div className="plant-sheet-content">
+        {/* The page's own announcement is unreachable behind a modal dialog */}
+        <p className="sr-only" role="status">
+          {countLabel}
+        </p>
         <div className="plant-sheet-header">
           <h2 id="plant-sheet-title" className="text-display">
             Filters

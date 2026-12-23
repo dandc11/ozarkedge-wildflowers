@@ -35,12 +35,14 @@ const PlantFilterPanel = ({
 }) => {
   const moreButtonRef = useRef(null)
   const sheetButtonRef = useRef(null)
+  const searchRef = useRef(null)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const hiddenCount = filters.colors.length + filters.habitats.length
   const sheetCount = hiddenCount + filters.months.length
 
   const closeOnEscape = (event) => {
-    if (event.key !== 'Escape' || !isMoreOpen) return
+    // The sheet handles its own Escape
+    if (event.key !== 'Escape' || !isMoreOpen || event.target.closest('dialog')) return
     event.preventDefault()
     onMoreOpenChange(false)
     moreButtonRef.current?.focus()
@@ -49,6 +51,8 @@ const PlantFilterPanel = ({
   const closeSheet = () => {
     setIsSheetOpen(false)
     sheetButtonRef.current?.focus()
+    // The button is hidden if the screen widened while the sheet was open
+    if (document.activeElement !== sheetButtonRef.current) searchRef.current?.focus()
   }
 
   return (
@@ -60,6 +64,7 @@ const PlantFilterPanel = ({
             {isMoreOpen && <span className="plant-search-count">{countLabel}</span>}
           </div>
           <input
+            ref={searchRef}
             id="plant-search"
             type="search"
             autoComplete="off"
@@ -108,6 +113,7 @@ const PlantFilterPanel = ({
           currentMonth={currentMonth}
           colorOptions={colorOptions}
           matchCount={matchCount}
+          countLabel={countLabel}
           onChange={onChange}
           onClose={closeSheet}
         />

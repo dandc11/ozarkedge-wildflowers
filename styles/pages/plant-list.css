@@ -1,5 +1,4 @@
 .plant-list-page-content {
-  container: plant-list-page-content / inline-size;
   overflow: clip;
   background-color: var(--oe-yellow-200);
 
@@ -130,33 +129,35 @@
     }
   }
 
-  .plant-filter-dock.is-pinned {
-    margin-inline: calc(-1 * var(--sp-3));
+  @media (height >= 500px) {
+    .plant-filter-dock.is-pinned {
+      margin-inline: calc(-1 * var(--sp-3));
 
-    .plant-filters {
-      max-height: calc(100dvh - var(--pinned-bar-height));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      gap: var(--sp-2);
-      padding-block: var(--sp-2);
-      border-radius: 0;
-    }
+      .plant-filters {
+        max-height: calc(100dvh - var(--pinned-bar-height));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        gap: var(--sp-2);
+        padding-block: var(--sp-2);
+        border-radius: 0;
+      }
 
-    .plant-search-label,
-    .filter-months legend {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+      .plant-search-label,
+      .plant-filters > .filter-months legend {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
 
-    .plant-search input,
-    .filter-bloom,
-    .filter-more {
-      height: 2.75rem;
-      min-height: 2.75rem;
+      .plant-search input,
+      .filter-bloom,
+      .filter-more {
+        height: 2.75rem;
+        min-height: 2.75rem;
+      }
     }
   }
 
@@ -165,15 +166,6 @@
     .plant-filter-dock {
       position: static;
       height: auto;
-    }
-
-    .plant-filter-dock.is-pinned {
-      margin-inline: 0;
-
-      .plant-filters {
-        max-height: none;
-        border-radius: var(--br-lg);
-      }
     }
   }
 
@@ -267,6 +259,12 @@
     font-size: var(--fs-xs);
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  /* The default ring takes the text color, which is white on filled buttons */
+  .plant-filters :focus-visible,
+  .plant-sheet :focus-visible {
+    outline-color: var(--oe-secondary);
   }
 
   .filter-chip[aria-pressed='true'] {
@@ -449,10 +447,6 @@
   }
 
   /* Results ---------------------------------------------------------------- */
-  .plant-list-container {
-    container: plant-list-container / inline-size;
-  }
-
   .plant-results {
     display: flex;
     flex-wrap: wrap;
@@ -539,14 +533,6 @@
       padding-inline: var(--sp-12);
     }
 
-    .plant-filter-dock.is-pinned {
-      margin-inline: calc(-1 * var(--sp-12));
-
-      .plant-filters {
-        padding-inline: var(--sp-12);
-      }
-    }
-
     .plant-filters {
       padding: var(--sp-6);
     }
@@ -554,8 +540,20 @@
     .plant-search {
       flex: 1 1 0;
     }
+  }
+  @media (width >= 600px) and (height >= 500px) {
+    .plant-filter-dock.is-pinned {
+      margin-inline: calc(-1 * var(--sp-12));
 
-    .filter-months .filter-chips {
+      .plant-filters {
+        padding-inline: var(--sp-12);
+      }
+    }
+  }
+
+  /* Twelve across only once each month can be 44px wide */
+  @media (width >= 750px) {
+    .plant-filters > .filter-months .filter-chips {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: var(--sp-1);
     }
@@ -573,10 +571,6 @@ body:has(.plant-pinned-bar.is-pinned) .main-nav:not(.nav-active) .nav-icon {
   min-width: 2.75rem;
   height: 2.75rem;
   justify-content: center;
-
-  .nav-btn-bar {
-    background-color: var(--nav-bg-color);
-  }
 
   @media (width >= 600px) {
     top: 0.375rem;

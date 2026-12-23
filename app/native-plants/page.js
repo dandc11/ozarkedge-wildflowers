@@ -55,10 +55,8 @@ const NativePlantPage = async () => {
   })
   const nativePlantList = nativePlantListQueryResponse?.data ?? []
 
-  const menuButtonColor = stegaClean(nativePlantPageData?.menuButtonColor) || 'light'
-
   return (
-    <div className={`plant-list-page-content nav-${menuButtonColor}`}>
+    <div className="plant-list-page-content">
       <div className="plant-banner">
         <ResponsiveImage
           alt={nativePlantPageData?.pageTitle}

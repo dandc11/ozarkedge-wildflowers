@@ -2,9 +2,10 @@ import React from 'react'
 import cx from 'classnames'
 import { stegaClean } from '@sanity/client/stega'
 
+import { formatBloomMonths } from '../utilities/menuUtil'
+
 import ResponsiveImage from './ResponsiveImage'
 import PlantName from './PlantName'
-import { formatBloomMonths } from '../utilities/menuUtil'
 
 // Shorter label on the card only, so four habitats fit on one line
 const SHORT_HABITAT_LABELS = { 'Grassland/Prairie': 'Prairie' }

@@ -1,3 +1,11 @@
+/**
+ * @jest-environment node
+ */
+
+import { stegaClean } from '@sanity/client/stega'
+// A transitive dependency of @sanity/client; used here to produce real Visual Editing markers.
+import { vercelStegaCombine } from '@vercel/stega'
+
 import plants from '../tests/mocks/plant-index.json'
 
 import {
@@ -12,6 +20,9 @@ import {
   toggleBloomNow,
   toggleMonth,
 } from './plantFilterUtil'
+
+// jest.setup.js replaces stegaClean with a no-op; the marker tests need the real one.
+jest.unmock('@sanity/client/stega')
 
 const find = (filters, currentMonth = 1) =>
   filterPlants(plants, { ...EMPTY_FILTERS, ...filters }, currentMonth)
@@ -65,11 +76,32 @@ describe('filterPlants', () => {
     expect(find({ bloomNow: true }, 8)).toHaveLength(38)
   })
 
+  it('matches an old name link whatever its capitals', () => {
+    expect(leadNames(find(parse('names=Silene Virginica')))).toEqual(['Fire Pink'])
+  })
+
   it('keeps old name links working', () => {
     expect(leadNames(find(parse('names=Bee balm,Sedum pulchellum')))).toEqual([
       'Bee balm',
       "Widow's cross",
     ])
+  })
+})
+
+describe('filterPlants with Visual Editing markers', () => {
+  const withStega = (text) => vercelStegaCombine(text, { origin: 'sanity.io', href: '/edit' })
+  const marked = ['wild indigo', 'blue star'].map((name) => ({
+    plantName: { commonName: [withStega(name)] },
+    habitatType: [withStega('Glade')],
+  }))
+
+  it('matches and sorts on cleaned copies, returning the marked names', () => {
+    const result = filterPlants(marked, { ...EMPTY_FILTERS, q: 'i', habitats: ['Glade'] }, 1)
+
+    expect(result).toEqual([marked[0]])
+    const [first] = filterPlants(marked, EMPTY_FILTERS, 1)
+    expect(stegaClean(first.plantName.commonName[0])).toBe('blue star')
+    expect(first.plantName.commonName[0]).not.toBe('blue star')
   })
 })
 

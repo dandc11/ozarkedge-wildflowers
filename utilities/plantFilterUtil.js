@@ -124,7 +124,10 @@ export const filterPlants = (plants, filters, currentMonth) => {
     .filter(
       (plant) =>
         (!query || allNamesOf(plant).some((name) => normalizeSearchText(name).includes(query))) &&
-        matchesAny(filters.names, allNamesOf(plant)) &&
+        matchesAny(
+          filters.names.map(normalizeSearchText),
+          allNamesOf(plant).map(normalizeSearchText),
+        ) &&
         matchesAny(months, cleanValues(plant.floweringMonths).map(Number)) &&
         matchesAny(filters.colors, cleanValues(plant.flowerColor)) &&
         matchesAny(filters.habitats, cleanValues(plant.habitatType)),
