@@ -1,17 +1,14 @@
 import React from 'react'
 import { draftMode } from 'next/headers'
-import cx from 'classnames'
 import { stegaClean } from '@sanity/client/stega'
 import dynamic from 'next/dynamic'
 
-import HeadingDisplay from '../../components/HeadingDisplay'
 import ResponsiveImage from '../../components/ResponsiveImage'
 const PlantListGridWrapper = dynamic(() => import('../../components/PlantListGridWrapper'))
 import {
   GET_NATIVE_PLANT_LIST_DATA_QUERY,
   GET_PLANT_LIST_PAGE_DATA_QUERY,
 } from '../../sanity/lib/queries'
-import { IMG_SIZES } from '../../utilities/constants'
 import { sanityFetch } from '../../sanity/lib/sanity.live'
 import { urlForImage } from '../../sanity/lib/sanity.image'
 import { editAttribute } from '../../sanity/lib/editAttribute'
@@ -62,52 +59,38 @@ const NativePlantPage = async () => {
 
   return (
     <div className={`plant-list-page-content nav-${menuButtonColor}`}>
-      <div className="plant-list-header relative ">
-        <HeadingDisplay absolute headingLevel={1} headingClassName={'text-display'}>
-          <span
-            className={cx('no-wrap', {
-              'text-light': menuButtonColor === 'light',
-              'text-dark': menuButtonColor === 'dark',
-            })}
-          >
-            Native Wildflowers
-          </span>{' '}
-          <span className={cx(`no-wrap text-${menuButtonColor}`)}>at Ozarkedge</span>
-        </HeadingDisplay>
+      <div className="plant-banner">
         <ResponsiveImage
           alt={nativePlantPageData?.pageTitle}
-          className="w-full h-full "
           disableHover
           disablePointer
           fetchPriority="high"
-          figureClassName="h-full w-full"
           image={nativePlantPageData?.mainImage}
           priority
           quality={95}
-          sizes={IMG_SIZES.HERO_DESKTOP_SIZES}
-          wrapperClassName="banner-img"
+          sizes="(width < 600px) 0px, 100vw"
+          wrapperClassName="plant-banner-img is-wide"
           data-sanity-edit-target="true"
           data-sanity={editAttribute(nativePlantPageData?._id, 'plantListPage', 'mainImage')}
         />
         <ResponsiveImage
           alt={nativePlantPageData?.pageTitle}
-          className="w-full h-full"
           disableHover
           disablePointer
           fetchPriority="high"
-          figureClassName="h-full w-full"
-          image={
-            nativePlantPageData?.mobileImage
-              ? nativePlantPageData?.mobileImage
-              : nativePlantPageData?.mainImage
-          }
+          image={nativePlantPageData?.mobileImage ?? nativePlantPageData?.mainImage}
           priority
           quality={95}
-          sizes={IMG_SIZES.HERO_MOBILE_SIZES}
-          wrapperClassName="banner-img mobile"
+          sizes="(width >= 600px) 0px, 100vw"
+          wrapperClassName="plant-banner-img is-narrow"
           data-sanity-edit-target="true"
           data-sanity={editAttribute(nativePlantPageData?._id, 'plantListPage', 'mobileImage')}
         />
+        <h1 className="plant-banner-title text-display">
+          <span>Native Wildflowers</span> <span>
+            <em>at</em> Ozarkedge
+          </span>
+        </h1>
       </div>
       <PlantListGridWrapper nativePlantList={nativePlantList} />
     </div>

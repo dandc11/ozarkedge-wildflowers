@@ -1,5 +1,6 @@
 'use client'
 import React, { useMemo, useRef, useState } from 'react'
+import cx from 'classnames'
 
 import { getCurrentMonthNumber } from '../utilities/helperUtil'
 import {
@@ -10,6 +11,7 @@ import {
   getCountLabel,
   hasActiveFilters,
 } from '../utilities/plantFilterUtil'
+import usePinnedFilters from '../hooks/usePinnedFilters'
 import useUrlFilters from '../hooks/useUrlFilters'
 
 import CustomLink from './CustomLink'
@@ -27,6 +29,7 @@ const PlantListGrid = ({ nativePlantList }) => {
   const [filters, setFilters] = useUrlFilters()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const resultsRef = useRef(null)
+  const { barRef, sentinelRef, dockRef, isPinned } = usePinnedFilters()
   const currentMonth = getCurrentMonthNumber()
 
   const colorOptions = useMemo(() => getAvailableColors(nativePlantList), [nativePlantList])
@@ -46,17 +49,33 @@ const PlantListGrid = ({ nativePlantList }) => {
         {countLabel}
       </p>
 
-      <PlantFilterPanel
-        filters={filters}
-        currentMonth={currentMonth}
-        colorOptions={colorOptions}
-        countLabel={countLabel}
-        isMoreOpen={isMoreOpen}
-        onMoreOpenChange={setIsMoreOpen}
-        onChange={setFilters}
-      />
+      <div
+        ref={barRef}
+        className={cx('plant-pinned-bar', { 'is-pinned': isPinned })}
+        aria-hidden="true"
+      >
+        <span className="plant-pinned-title">Native Wildflowers</span>
+        <span className="plant-pinned-count">{countLabel}</span>
+      </div>
 
-      <section id="plantListSection" className="plant-list-container">
+      <div ref={sentinelRef} />
+      <div ref={dockRef} className={cx('plant-filter-dock', { 'is-pinned': isPinned })}>
+        <PlantFilterPanel
+          filters={filters}
+          currentMonth={currentMonth}
+          colorOptions={colorOptions}
+          countLabel={countLabel}
+          isMoreOpen={isMoreOpen}
+          onMoreOpenChange={setIsMoreOpen}
+          onChange={setFilters}
+        />
+      </div>
+
+      <section
+        id="plantListSection"
+        className="plant-list-container"
+        onFocus={isPinned ? () => setIsMoreOpen(false) : undefined}
+      >
         <h2 className="sr-only">Plants</h2>
         <div ref={resultsRef} className="plant-results" tabIndex={-1}>
           <p className="plant-count">{countLabel}</p>
