@@ -184,7 +184,10 @@ const WorkbenchClient = () => {
         />
       </Harness>
 
-      <Harness title="Heading (with ToC circle)" note="Click the circle to open the table of contents.">
+      <Harness
+        title="Heading (with ToC circle)"
+        note="Click the circle to open the table of contents."
+      >
         <Heading
           id="wbHeading"
           headingClassName="font-bold"

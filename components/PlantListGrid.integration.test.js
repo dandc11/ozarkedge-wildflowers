@@ -4,7 +4,13 @@
 
 import React from 'react'
 
-import { renderWithoutProviders as render, screen, fireEvent, act } from '../tests/utils/test-utils'
+import {
+  renderWithoutProviders as render,
+  screen,
+  fireEvent,
+  act,
+  within,
+} from '../tests/utils/test-utils'
 import plants from '../tests/mocks/plant-index.json'
 
 import PlantListGrid from './PlantListGrid'
@@ -124,6 +130,42 @@ describe('PlantListGrid', () => {
     expect(window.location.search).toBe('?q=mint')
     expect(window.history.length).toBe(historyLength)
     jest.useRealTimers()
+  })
+
+  describe('phone filter sheet', () => {
+    beforeAll(() => {
+      // jsdom has no modal dialogs
+      HTMLDialogElement.prototype.showModal = function showModal() {
+        this.open = true
+      }
+      HTMLDialogElement.prototype.close = function close() {
+        this.open = false
+        this.dispatchEvent(new Event('close'))
+      }
+    })
+
+    it('filters inside the dialog, then returns focus to its button', () => {
+      renderGrid()
+      press('Filters')
+      const sheet = screen.getByRole('dialog', { name: 'Filters' })
+      fireEvent.click(within(sheet).getByRole('button', { name: 'December' }))
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Show 2 plants' }))
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(cardCount()).toBe(2)
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filters (1)' }))
+    })
+
+    it('clears the sheet filters but keeps the search text', () => {
+      renderGrid()
+      search('mint')
+      press('Filters')
+      const sheet = screen.getByRole('dialog')
+      fireEvent.click(within(sheet).getByRole('button', { name: 'December' }))
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Clear' }))
+
+      expect(cardCount()).toBe(5)
+    })
   })
 
   it('offers Clear all when nothing matches', () => {

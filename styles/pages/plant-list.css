@@ -349,6 +349,105 @@
     }
   }
 
+  /* Phones: month, color and habitat move into a sheet --------------------- */
+  .filter-sheet-button {
+    flex: 1;
+    min-height: 3rem;
+
+    &.has-choices {
+      border-color: var(--oe-secondary);
+      font-weight: var(--fw-600);
+    }
+  }
+
+  .plant-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--br-lg) var(--br-lg) 0 0;
+    background-color: var(--oe-surface);
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0.5);
+    }
+  }
+
+  .plant-sheet-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 90dvh;
+  }
+
+  .plant-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-3) var(--sp-4) var(--sp-1);
+
+    h2 {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-400);
+    }
+  }
+
+  .plant-sheet-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--oe-surface-muted);
+    font-size: var(--fs-lg);
+    cursor: pointer;
+  }
+
+  .plant-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    overflow-y: auto;
+    padding: var(--sp-2) var(--sp-4) var(--sp-4);
+
+    .filter-months .filter-chips {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .plant-sheet-footer {
+    display: flex;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4) max(var(--sp-5), env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--oe-outline);
+  }
+
+  .plant-sheet-show {
+    flex: 1;
+    min-height: 3rem;
+    border: none;
+    border-radius: var(--br-pill);
+    background-color: var(--oe-secondary);
+    color: var(--oe-white);
+    font-weight: var(--fw-600);
+    cursor: pointer;
+  }
+
+  @media (width < 600px) {
+    .plant-filters > .filter-months,
+    .plant-filters > .plant-filters-more,
+    .filter-more,
+    .plant-search-count {
+      display: none;
+    }
+  }
+
+  @media (width >= 600px) {
+    .filter-sheet-button {
+      display: none;
+    }
+  }
+
   /* Results ---------------------------------------------------------------- */
   .plant-list-container {
     container: plant-list-container / inline-size;

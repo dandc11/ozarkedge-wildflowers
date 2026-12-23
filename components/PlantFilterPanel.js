@@ -5,6 +5,7 @@ import cx from 'classnames'
 import { toggleBloomNow } from '../utilities/plantFilterUtil'
 
 import { ColorFilter, HabitatFilter, MonthFilter } from './PlantFilterGroups'
+import PlantFilterSheet from './PlantFilterSheet'
 
 const MORE_FILTERS_ID = 'plant-more-filters'
 
@@ -15,6 +16,7 @@ const MORE_FILTERS_ID = 'plant-more-filters'
  * @param {Object} props.filters - The applied filters.
  * @param {number} props.currentMonth - Today's month number.
  * @param {Array} props.colorOptions - Colors at least one plant has.
+ * @param {number} props.matchCount - How many plants match.
  * @param {string} props.countLabel - The result count, shown while "More filters" is open.
  * @param {boolean} props.isMoreOpen - Whether color and habitat are showing.
  * @param {(isOpen: boolean) => void} props.onMoreOpenChange - Opens or closes them.
@@ -25,19 +27,28 @@ const PlantFilterPanel = ({
   filters,
   currentMonth,
   colorOptions,
+  matchCount,
   countLabel,
   isMoreOpen,
   onMoreOpenChange,
   onChange,
 }) => {
   const moreButtonRef = useRef(null)
+  const sheetButtonRef = useRef(null)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
   const hiddenCount = filters.colors.length + filters.habitats.length
+  const sheetCount = hiddenCount + filters.months.length
 
   const closeOnEscape = (event) => {
     if (event.key !== 'Escape' || !isMoreOpen) return
     event.preventDefault()
     onMoreOpenChange(false)
     moreButtonRef.current?.focus()
+  }
+
+  const closeSheet = () => {
+    setIsSheetOpen(false)
+    sheetButtonRef.current?.focus()
   }
 
   return (
@@ -76,12 +87,31 @@ const PlantFilterPanel = ({
         >
           More filters{hiddenCount > 0 && ` (${hiddenCount})`}
         </button>
+        <button
+          ref={sheetButtonRef}
+          type="button"
+          className={cx('filter-chip filter-sheet-button', { 'has-choices': sheetCount > 0 })}
+          aria-haspopup="dialog"
+          onClick={() => setIsSheetOpen(true)}
+        >
+          Filters{sheetCount > 0 && ` (${sheetCount})`}
+        </button>
       </div>
       <MonthFilter filters={filters} currentMonth={currentMonth} onChange={onChange} />
       <div id={MORE_FILTERS_ID} className="plant-filters-more" hidden={!isMoreOpen}>
         <ColorFilter filters={filters} colorOptions={colorOptions} onChange={onChange} />
         <HabitatFilter filters={filters} onChange={onChange} />
       </div>
+      {isSheetOpen && (
+        <PlantFilterSheet
+          filters={filters}
+          currentMonth={currentMonth}
+          colorOptions={colorOptions}
+          matchCount={matchCount}
+          onChange={onChange}
+          onClose={closeSheet}
+        />
+      )}
     </div>
   )
 }

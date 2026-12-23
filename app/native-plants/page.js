@@ -87,7 +87,8 @@ const NativePlantPage = async () => {
           data-sanity={editAttribute(nativePlantPageData?._id, 'plantListPage', 'mobileImage')}
         />
         <h1 className="plant-banner-title text-display">
-          <span>Native Wildflowers</span> <span>
+          <span>Native Wildflowers</span>{' '}
+          <span>
             <em>at</em> Ozarkedge
           </span>
         </h1>

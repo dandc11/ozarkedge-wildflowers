@@ -64,6 +64,7 @@ const PlantListGrid = ({ nativePlantList }) => {
           filters={filters}
           currentMonth={currentMonth}
           colorOptions={colorOptions}
+          matchCount={plants.length}
           countLabel={countLabel}
           isMoreOpen={isMoreOpen}
           onMoreOpenChange={setIsMoreOpen}
@@ -91,7 +92,11 @@ const PlantListGrid = ({ nativePlantList }) => {
             </button>
           ))}
           {isFiltered && (
-            <button type="button" className="filter-clear" onClick={() => removeFilters(EMPTY_FILTERS)}>
+            <button
+              type="button"
+              className="filter-clear"
+              onClick={() => removeFilters(EMPTY_FILTERS)}
+            >
               Clear all
             </button>
           )}
@@ -100,7 +105,11 @@ const PlantListGrid = ({ nativePlantList }) => {
         {plants.length === 0 ? (
           <div className="plant-no-matches">
             <p>No plants match all of these. Try removing a filter.</p>
-            <button type="button" className="filter-chip" onClick={() => removeFilters(EMPTY_FILTERS)}>
+            <button
+              type="button"
+              className="filter-chip"
+              onClick={() => removeFilters(EMPTY_FILTERS)}
+            >
               Clear all
             </button>
           </div>
