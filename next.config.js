@@ -4,8 +4,9 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 
 // Plant pages whose misspelled or overlong slugs were corrected in Sanity
 const RENAMED_PLANT_SLUGS = [
+  ['purple-cress-cardamine-douglasii', 'purple-cress-cardamine-douglassii'],
   ['puprle-beardtongue-penstemon-cobaea', 'showy-beardtongue-penstemon-cobaea'],
-  ['wildow-s-cross-sedum-pulchellum', 'widow-s-cross-sedum-pulchellum'],
+  ['wildow-s-cross-sedum-pulchellum', 'widows-cross-sedum-pulchellum'],
   [
     'slender-mountain-mint-pycnanthemum-tenufolium',
     'slender-mountain-mint-pycnanthemum-tenuifolium',
