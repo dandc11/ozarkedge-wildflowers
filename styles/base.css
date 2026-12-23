@@ -278,6 +278,15 @@ img {
 .plant-name-wrapper {
   container: plant-name-wrapper / inline-size;
 
+  .also-names {
+    margin: 0;
+    padding-block-end: var(--sp-1);
+    font-family: var(--font-raleway);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-400);
+    line-height: 1.4;
+  }
+
   .common-name {
     font-weight: 600;
   }

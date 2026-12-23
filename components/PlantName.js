@@ -3,6 +3,11 @@ import cx from 'classnames'
 
 import { titleCase } from '../utilities/helperUtil'
 
+const toNames = (value) => [value].flat().filter(Boolean)
+
+const AlsoNames = ({ names }) =>
+  names.length > 0 && <p className="also-names">also {names.map(titleCase).join(', ')}</p>
+
 const PlantName = (props) => {
   const {
     bottomNameClassName,
@@ -15,13 +20,10 @@ const PlantName = (props) => {
     topNameClassName,
   } = props
   const headingClassNames = cx(`common-name text-display`, topNameClassName)
+  const [commonName = '', ...otherCommonNames] = toNames(plantName?.commonName)
+  const [botanicalName = '', ...otherBotanicalNames] = toNames(plantName?.botanicalName)
 
-  function getHeadingElement(headingLevel, headingClassNames, plantName) {
-    // Use first array item for display (primary name)
-    const commonName = Array.isArray(plantName?.commonName)
-      ? plantName.commonName[0]
-      : plantName?.commonName
-
+  function getHeadingElement(headingLevel) {
     switch (headingLevel) {
       case 1:
         return <h1 className={headingClassNames}>{titleCase(commonName)}</h1>
@@ -37,18 +39,22 @@ const PlantName = (props) => {
 
   return (
     <div className={cx(`plant-name-wrapper `, className)}>
-      {showCommonName && <>{getHeadingElement(headingLevel, headingClassNames, plantName)}</>}
+      {showCommonName && (
+        <>
+          {getHeadingElement(headingLevel)}
+          <AlsoNames names={otherCommonNames} />
+        </>
+      )}
 
       {showSeparator && <hr className={`h-rule w-full`}></hr>}
 
       {showBotanicalName && (
-        <BotanicalHeading className={cx(`botanical-name`, bottomNameClassName)}>
-          {titleCase(
-            Array.isArray(plantName?.botanicalName)
-              ? plantName.botanicalName[0]
-              : plantName?.botanicalName,
-          )}
-        </BotanicalHeading>
+        <>
+          <BotanicalHeading className={cx(`botanical-name`, bottomNameClassName)}>
+            {titleCase(botanicalName)}
+          </BotanicalHeading>
+          <AlsoNames names={otherBotanicalNames} />
+        </>
       )}
     </div>
   )
