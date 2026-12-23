@@ -43,11 +43,15 @@ jest.mock('./Button', () => ({ children, callBack = () => {}, ...rest }) => (
   </button>
 ))
 
-// Mock next/navigation search params with a configurable query string
-let queryString = ''
+// useSearchParams reads the jsdom URL, as Next.js does after history.replaceState,
+// so the grid's own URL writes are visible on the next render.
 jest.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(queryString),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }))
+
+// Stand-in for a navigation to /native-plants with the given query string
+const setUrl = (query) =>
+  window.history.replaceState(null, '', `/native-plants${query ? `?${query}` : ''}`)
 
 // Utility: build plants with overrides to cover filters
 const makePlant = (overrides = {}) => ({
@@ -69,6 +73,12 @@ const makePlant = (overrides = {}) => ({
   habitatType: overrides.habitatType || ['Glade'],
   previewImage: { ...(mockNativePlantData.previewImage || {}), ...(overrides.previewImage || {}) },
 })
+
+// react-select keeps one hidden input per selected value, named after the select
+const selectedValues = (container, name) =>
+  [...container.querySelectorAll(`input[type="hidden"][name="${name}"]`)]
+    .map((input) => input.value)
+    .filter(Boolean)
 
 const renderGrid = (plants, pageData = { _id: 'page', plantListInformation: [] }) =>
   render(
@@ -92,7 +102,7 @@ const selectOption = async (text) => {
 
 describe('PlantListGrid integration', () => {
   beforeEach(() => {
-    queryString = ''
+    setUrl('')
   })
 
   it('renders all plants initially (no filters)', () => {
@@ -195,7 +205,7 @@ describe('PlantListGrid integration', () => {
     ]
 
     // Only keep July and color blue, and name "July Blue"
-    queryString = 'months=7&names=July%20Blue&colors=blue'
+    setUrl('months=7&names=July%20Blue&colors=blue')
 
     renderGrid(plants)
 
@@ -203,6 +213,78 @@ describe('PlantListGrid integration', () => {
     const cards = screen.getAllByTestId('plant-card')
     expect(cards).toHaveLength(1)
     expect(cards[0]).toHaveAccessibleName(/july blue/i)
+  })
+
+  it('follows later URL changes while staying mounted, clearing filters the URL drops', () => {
+    const plants = [
+      makePlant({ commonName: 'July Blue', flowerColor: ['blue'], floweringMonths: [7] }),
+      makePlant({ commonName: 'August Yellow', flowerColor: ['yellow'], floweringMonths: [8] }),
+      makePlant({ commonName: 'July Purple', flowerColor: ['purple'], floweringMonths: [7] }),
+    ]
+    // A new element each time, so React re-renders it as a navigation would
+    const grid = () => (
+      <PlantListGrid
+        nativePlantList={plants}
+        nativePlantPageData={{ _id: 'page', plantListInformation: [] }}
+        plantListInformation={[]}
+      />
+    )
+
+    setUrl('months=7&colors=blue')
+    const { rerender } = render(grid())
+    expect(screen.getAllByTestId('plant-card')).toHaveLength(1)
+
+    // The menu's "All n" link for a new month
+    setUrl('months=8')
+    rerender(grid())
+    const augustCards = screen.getAllByTestId('plant-card')
+    expect(augustCards).toHaveLength(1)
+    expect(augustCards[0]).toHaveAccessibleName(/august yellow/i)
+
+    // The menu's "All plants A–Z" link
+    setUrl('')
+    rerender(grid())
+    expect(screen.getAllByTestId('plant-card')).toHaveLength(3)
+  })
+
+  it('writes filter changes to the URL so a menu link to the bare page resets them', async () => {
+    const plants = [
+      makePlant({ commonName: 'July Blue', flowerColor: ['blue'], floweringMonths: [7] }),
+      makePlant({ commonName: 'August Yellow', flowerColor: ['yellow'], floweringMonths: [8] }),
+    ]
+    const grid = () => (
+      <PlantListGrid
+        nativePlantList={plants}
+        nativePlantPageData={{ _id: 'page', plantListInformation: [] }}
+        plantListInformation={[]}
+      />
+    )
+
+    const { rerender, container } = render(grid())
+    await openMenu(/flower color/i)
+    await selectOption('Blue')
+    await openMenu(/habitat/i)
+    await selectOption('Glade')
+
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('colors')).toBe('blue')
+    expect(params.get('habitats')).toBe('Glade')
+    expect(screen.getAllByTestId('plant-card')).toHaveLength(1)
+
+    // The menu's "All plants A–Z" link
+    setUrl('')
+    rerender(grid())
+    await waitFor(() => expect(screen.getAllByTestId('plant-card')).toHaveLength(2))
+    // The controls are cleared too, not only the results
+    expect(selectedValues(container, 'flowerColor')).toEqual([])
+    expect(selectedValues(container, 'habitat')).toEqual([])
+  })
+
+  it('shows URL filters as selected in the color and habitat controls', async () => {
+    setUrl('colors=blue&habitats=Glade')
+    const { container } = renderGrid([makePlant({ commonName: 'July Blue' })])
+    await waitFor(() => expect(selectedValues(container, 'flowerColor')).toEqual(['blue']))
+    expect(selectedValues(container, 'habitat')).toEqual(['Glade'])
   })
 
   it('supports Show more to reveal beyond initial 30', () => {
@@ -453,7 +535,7 @@ describe('PlantListGrid integration', () => {
     ]
 
     // Colors: blue or purple; Months: 7 or 8
-    queryString = 'months=7,8&colors=blue,purple'
+    setUrl('months=7,8&colors=blue,purple')
 
     renderGrid(plants)
 

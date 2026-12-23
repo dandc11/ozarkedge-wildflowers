@@ -1,9 +1,9 @@
 'use client'
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { stegaClean } from 'next-sanity'
 
-import { MONTH_OPTIONS, FLOWER_COLOR_OPTIONS } from '../utilities/constants'
+import { MONTH_OPTIONS, FLOWER_COLOR_OPTIONS, HABITAT_OPTIONS } from '../utilities/constants'
 
 import PlantListFieldset from './PlantListFieldset'
 import Button from './Button'
@@ -29,7 +29,6 @@ const PlantListGrid = ({ nativePlantList, nativePlantPageData, plantListInformat
   const [colorsSelected, setColorsSelected] = useState('')
   const [animatedComponents, setAnimatedComponents] = useState({})
   const searchParams = useSearchParams()
-  const initializedFromUrl = useRef(false)
 
   // Lazily load react-select animated components on the client after mount
   useEffect(() => {
@@ -49,54 +48,76 @@ const PlantListGrid = ({ nativePlantList, nativePlantPageData, plantListInformat
     }
   }, [])
 
-  const nameChangeHandler = useCallback((selectedOptions) => {
-    setNameSelected(selectedOptions)
+  // Filters live in the URL (months, names, colors, habitats) so the URL always
+  // matches what is shown. Every change is written with history.replaceState, which
+  // Next.js reflects in useSearchParams without a server request or a new history entry.
+  // Because the URL always holds the current filters, any link to /native-plants (such
+  // as the main menu's "All plants A–Z") changes the URL when filters are active, and
+  // the effect below then resets them.
+  const writeFilterToUrl = useCallback((param, selectedOptions) => {
+    const params = new URLSearchParams(window.location.search)
+    const values = (selectedOptions ?? []).map((option) => stegaClean(option.value))
+    if (values.length > 0) params.set(param, values.join(','))
+    else params.delete(param)
+    const query = params.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`)
   }, [])
 
-  const monthsChangeHandler = useCallback((selectedOptions) => {
-    setMonthsSelected(selectedOptions)
-  }, [])
+  const nameChangeHandler = useCallback(
+    (selectedOptions) => {
+      setNameSelected(selectedOptions)
+      writeFilterToUrl('names', selectedOptions)
+    },
+    [writeFilterToUrl],
+  )
 
-  const colorChangeHandler = useCallback((selectedOptions) => {
-    setColorsSelected(selectedOptions)
-  }, [])
+  const monthsChangeHandler = useCallback(
+    (selectedOptions) => {
+      setMonthsSelected(selectedOptions)
+      writeFilterToUrl('months', selectedOptions)
+    },
+    [writeFilterToUrl],
+  )
 
-  const habitatChangeHandler = useCallback((selectedOptions) => {
-    setHabitatsSelected(selectedOptions)
-  }, [])
+  const colorChangeHandler = useCallback(
+    (selectedOptions) => {
+      setColorsSelected(selectedOptions)
+      writeFilterToUrl('colors', selectedOptions)
+    },
+    [writeFilterToUrl],
+  )
 
-  // Initialize filters from URL parameters only once - client side only
+  const habitatChangeHandler = useCallback(
+    (selectedOptions) => {
+      setHabitatsSelected(selectedOptions)
+      writeFilterToUrl('habitats', selectedOptions)
+    },
+    [writeFilterToUrl],
+  )
+
+  // Read the filters from the URL on every query-string change. The grid stays mounted
+  // across client-side navigation within /native-plants, so a link from the main menu
+  // only changes the query string. A filter missing from the URL is cleared.
+  const searchParamsKey = searchParams.toString()
   useEffect(() => {
-    if (initializedFromUrl.current || typeof window === 'undefined') return
+    const params = new URLSearchParams(searchParamsKey)
+    const readOptions = (param, options) =>
+      params.get(param)
+        ? params
+            .get(param)
+            .split(',')
+            .map((value) => options.find((option) => String(option.value) === value))
+            .filter(Boolean)
+        : ''
+    const namesQuery = params.get('names')
 
-    const monthsQuery = searchParams.get('months')
-    const namesQuery = searchParams.get('names')
-    const colorsQuery = searchParams.get('colors')
-
-    if (monthsQuery) {
-      const months = monthsQuery.split(',').map(Number)
-      const selectedMonths = months
-        .map((month) => MONTH_OPTIONS.find((option) => option.value === month))
-        .filter(Boolean)
-      setMonthsSelected(selectedMonths)
-    }
-
-    if (namesQuery) {
-      const names = namesQuery.split(',').map(String)
-      const selectedNames = names.map((name) => ({ value: name, label: name }))
-      setNameSelected(selectedNames)
-    }
-
-    if (colorsQuery) {
-      const colors = colorsQuery.split(',').map(String)
-      const selectedColors = colors
-        .map((color) => FLOWER_COLOR_OPTIONS.find((option) => option.value === color))
-        .filter(Boolean)
-      setColorsSelected(selectedColors)
-    }
-
-    initializedFromUrl.current = true
-  }, [searchParams])
+    setMonthsSelected(readOptions('months', MONTH_OPTIONS))
+    setNameSelected(
+      namesQuery ? namesQuery.split(',').map((name) => ({ value: name, label: name })) : '',
+    )
+    setColorsSelected(readOptions('colors', FLOWER_COLOR_OPTIONS))
+    setHabitatsSelected(readOptions('habitats', HABITAT_OPTIONS))
+  }, [searchParamsKey])
 
   // Create the name options for the filter, sorted alphabetically by common name
   const NAME_OPTIONS = useMemo(() => {

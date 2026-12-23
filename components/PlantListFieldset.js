@@ -87,6 +87,7 @@ const PlantListFieldset = ({
             label={`Flower Color`}
             options={FLOWER_COLOR_OPTIONS}
             onChange={colorChangeHandler}
+            value={colorsValue}
           />
         </div>
         <div className="label-containter">
@@ -104,6 +105,7 @@ const PlantListFieldset = ({
             isClearable
             options={HABITAT_OPTIONS}
             onChange={habitatChangeHandler}
+            value={habitatsValue}
           />
         </div>
       </fieldset>
