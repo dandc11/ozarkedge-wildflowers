@@ -109,11 +109,7 @@ const NativePlantPage = async () => {
           data-sanity={editAttribute(nativePlantPageData?._id, 'plantListPage', 'mobileImage')}
         />
       </div>
-      <PlantListGridWrapper
-        nativePlantPageData={nativePlantPageData}
-        nativePlantList={nativePlantList}
-        plantListInformation={nativePlantPageData?.plantListInformation}
-      />
+      <PlantListGridWrapper nativePlantList={nativePlantList} />
     </div>
   )
 }

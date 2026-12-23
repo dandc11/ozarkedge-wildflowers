@@ -38,96 +38,235 @@
   }
 
   .plant-list-layout-wrapper {
-    justify-items: center;
     min-height: 34rem;
-    padding-inline: var(--sp-4);
-    padding-block: var(--sp-6);
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'description'
-      'plant-list';
+    padding-block: var(--sp-6) var(--sp-12);
+    padding-inline: var(--sp-3);
   }
 
-  .info-section {
-    grid-area: description;
+  /* Filter panel ----------------------------------------------------------- */
+  .plant-filters {
     display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 30rem;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+    background-color: var(--oe-surface);
+    border-radius: var(--br-lg);
+    box-shadow: var(--shadow-lg);
   }
-  .description {
-    order: 1;
-    margin-block-end: var(--sp-4);
-    padding-block-end: 0;
-    width: 100%;
-  }
-  .plant-list-container {
-    container: plant-list-container / inline-size;
-    grid-area: plant-list;
 
-    .btn-2 {
-      margin-inline: auto;
-      margin-block-start: var(--sp-4);
+  .plant-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-2);
+  }
+
+  .plant-search {
+    flex: 1 1 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+
+    input {
+      width: 100%;
+      height: 3rem;
+      padding-inline: var(--sp-5);
+      border: 1px solid var(--oe-grey-400);
+      border-radius: var(--br-pill);
+      font-size: var(--fs-sm);
     }
   }
 
-  .plant-list-fieldset {
-    grid-area: filters;
+  .plant-search-label {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    font-weight: var(--fw-600);
+    font-size: var(--fs-xs);
+  }
+
+  .plant-search-count {
+    font-weight: var(--fw-700);
+  }
+
+  .filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     border: none;
-    order: 2;
-    width: 100%;
-    background-color: var(--oe-green-200);
-    border-radius: var(--br-md);
-    margin-block-end: var(--sp-8);
-    padding-inline: var(--sp-6);
-    padding-block-start: var(--sp-3);
-    padding-block-end: var(--sp-6);
 
     legend {
-      font-size: var(--fs-lg);
+      padding: 0;
+      margin-block-end: var(--sp-2);
+      font-size: var(--fs-xs);
       font-weight: var(--fw-600);
-      margin-bottom: var(--sp-4);
-    }
-
-    .plant-list-field {
-      width: 100%;
-      min-width: 16rem;
     }
   }
 
-  .plant-count-display {
-    order: 3;
-    width: 100%;
+  .filter-chips {
     display: flex;
-    justify-content: center;
-    margin-block-end: var(--sp-2);
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
 
-  .fieldset-show-more-container {
-    display: none;
-    width: 100%;
-    justify-content: center;
-    order: 4;
+  .filter-months .filter-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 
-    .btn-2 {
-      margin-block-start: 0;
+    .filter-chip {
+      padding-inline: 0;
     }
+  }
+
+  .filter-chip,
+  .filter-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    padding-inline: var(--sp-4);
+    border: 1px solid var(--oe-grey-400);
+    border-radius: var(--br-pill);
+    background-color: var(--oe-surface);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    border-color: var(--oe-secondary);
+    background-color: var(--oe-secondary);
+    color: var(--oe-white);
+  }
+
+  .filter-bloom {
+    min-height: 3rem;
+  }
+
+  .filter-more {
+    min-height: 3rem;
+
+    &::after {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      border-inline-end: 2px solid currentColor;
+      border-block-end: 2px solid currentColor;
+      transform: translateY(-25%) rotate(45deg);
+    }
+
+    &[aria-expanded='true']::after {
+      transform: translateY(25%) rotate(225deg);
+    }
+
+    &.has-choices {
+      border-color: var(--oe-secondary);
+      font-weight: var(--fw-600);
+    }
+  }
+
+  .filter-swatch {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--oe-grey-500);
+    border-radius: 50%;
+    background-color: var(--swatch);
+
+    &[data-color='white'] {
+      --swatch: var(--oe-flower-white);
+    }
+    &[data-color='blue'] {
+      --swatch: var(--oe-flower-blue);
+    }
+    &[data-color='purple'] {
+      --swatch: var(--oe-flower-purple);
+    }
+    &[data-color='pink'] {
+      --swatch: var(--oe-flower-pink);
+    }
+    &[data-color='red'] {
+      --swatch: var(--oe-flower-red);
+    }
+    &[data-color='orange'] {
+      --swatch: var(--oe-flower-orange);
+    }
+    &[data-color='yellow'] {
+      --swatch: var(--oe-flower-yellow);
+    }
+    &[data-color='brown'] {
+      --swatch: var(--oe-flower-brown);
+    }
+    &[data-color='green'] {
+      --swatch: var(--oe-flower-green);
+    }
+  }
+
+  .plant-filters-more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--oe-outline);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Results ---------------------------------------------------------------- */
+  .plant-list-container {
+    container: plant-list-container / inline-size;
+  }
+
+  .plant-results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    margin-block: var(--sp-3);
+  }
+
+  .plant-count {
+    margin-inline-end: var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-700);
+  }
+
+  .filter-tag {
+    border-color: var(--oe-secondary);
+  }
+
+  .filter-clear {
+    min-height: 2.75rem;
+    padding-inline: var(--sp-3);
+    border: none;
+    font-size: var(--fs-xs);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .plant-no-matches {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+    padding-block: var(--sp-12);
+    text-align: center;
   }
 
   .plant-card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, auto));
-    justify-content: center;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
     gap: var(--sp-4);
-    height: auto;
-    align-content: start;
   }
 
   .plant-card-link {
-    width: fit-content;
-    justify-self: center;
+    display: block;
+    height: 100%;
+    border-radius: var(--br-md);
   }
 
   @container plant-list-page-content (width > 600px) {
@@ -155,50 +294,6 @@
         }
       }
     }
-
-    .plant-list-layout-wrapper {
-      grid-template-columns: 3fr 1fr;
-      grid-template-areas: 'plant-list description';
-      gap: var(--sp-6);
-      align-items: start;
-      justify-items: start;
-      padding-block: var(--sp-12);
-    }
-
-    .plant-list-container {
-      max-height: 60rem;
-      overflow-y: auto;
-
-      .btn-2 {
-        margin-block-start: var(--sp-12);
-      }
-    }
-
-    .plant-list-fieldset {
-      margin-block-end: 0;
-      margin-inline: 0;
-      padding-block-start: var(--sp-4);
-      padding-block-end: var(--sp-4);
-    }
-
-    .fieldset-show-more-container {
-      display: flex;
-    }
-
-    .grid-show-more-button {
-      display: none;
-    }
-
-    .info-section {
-      gap: var(--sp-4);
-      justify-content: start;
-
-      .description {
-        width: 100%;
-        padding-inline: 0;
-        max-width: none;
-      }
-    }
   }
 
   @container plant-list-page-content (width > 1400px) {
@@ -206,6 +301,25 @@
       .heading-title {
         font-size: var(--fs-4xl);
       }
+    }
+  }
+
+  @media (width >= 600px) {
+    .plant-list-layout-wrapper {
+      padding-inline: var(--sp-12);
+    }
+
+    .plant-filters {
+      padding: var(--sp-6);
+    }
+
+    .plant-search {
+      flex: 1 1 0;
+    }
+
+    .filter-months .filter-chips {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--sp-1);
     }
   }
 }

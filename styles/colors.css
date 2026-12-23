@@ -90,6 +90,18 @@
   --oe-red-800: hsl(0, 100%, 20%);
   --oe-red-900: hsl(0, 100%, 10%);
 
+  /* Flower-color swatches on the plant filters — they name a flower's color,
+     so they don't follow the ramps or the season */
+  --oe-flower-white: var(--oe-white);
+  --oe-flower-blue: hsl(217, 50%, 47%);
+  --oe-flower-purple: hsl(270, 43%, 44%);
+  --oe-flower-pink: hsl(330, 58%, 62%);
+  --oe-flower-red: hsl(4, 66%, 44%);
+  --oe-flower-orange: hsl(27, 77%, 53%);
+  --oe-flower-yellow: hsl(44, 86%, 55%);
+  --oe-flower-brown: hsl(27, 49%, 30%);
+  --oe-flower-green: hsl(94, 44%, 37%);
+
   /* Conservation status (NatureServe) — domain-fixed, do not tokenize away */
   --oe-presumed-extirpated: hsl(0, 0%, 40%);
   --oe-possibly-extirpated: hsl(60, 10%, 60%);
