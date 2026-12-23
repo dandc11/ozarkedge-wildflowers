@@ -80,6 +80,10 @@ Three tiers, loaded in this order by `styles/global.css`:
 3. **Component** — component-scoped vars (`--nav-*`, `--btn-*`,
    `--teaser-*`) that reference semantic or season aliases.
 
+**Flower-color swatches** (`--oe-flower-{color}` in `colors.css`) fill the dots
+on the plant index color filter. They name a flower's color, so they don't follow
+the ramps or the season, and a swatch is always paired with its color name.
+
 Fixed palettes that are **never** restyled: the 7 NatureServe conservation
 status colors (`--oe-presumed-extirpated` … `--oe-secure`) — domain
 semantics, set inline as `--ns-bg`/`--ns-color` custom-property bridges by
@@ -159,6 +163,30 @@ to `--oe-grey-200` (5.74:1) there. Menu tokens in
 `colors.css`: `--nav-bg-results`, `--nav-divider`, `--nav-text-muted`. The
 current season is marked with bold only: `--season-accent` is a dark value
 meant for light surfaces and fails contrast on the dark panel.
+
+**Plant index** (`styles/pages/plant-list.css`,
+`components/PlantListGrid.js`, `PlantFilter*.js`) — a photo banner with a
+left-to-right dark gradient behind a white two-line title, so any editor-chosen
+photo keeps the title readable. The filter panel is a white `lg`-shadow card
+overlapping the banner foot (72px, 40px under 600px). Once it reaches the top, a
+`--oe-green-700` bar holds the menu icon, title and count, and the panel pins
+under it in a compact, full-width form; screens under 500px tall don't pin it.
+Under 600px, month, color and habitat move into a bottom-sheet `<dialog>`.
+
+- **Filter chip** (`.filter-chip`): a pill toggle at least 44px tall with
+  `aria-pressed`; text is `--oe-on-surface`, and pressed is a `--oe-secondary`
+  fill with white text. Set the color on any text button: iOS Safari otherwise
+  draws it blue, which is about 4:1 on white.
+- **Filter tag** (`.filter-tag`): a `--oe-secondary` outline pill that removes
+  one active filter, listed beside the result count.
+- Group labels are Raleway 600, sentence case, in body color, above their chips.
+
+**Plant card** (`styles/components/imagecard.css`, `components/PlantImageCard.js`)
+— `--oe-green-200`, photo column on the left (a plain `--oe-green-400` block
+when there is no photo). A lead name, an "also" line for other names, the same
+for botanical names, then exact bloom months (bold uppercase) and habitats on
+their own lines. "Grassland/Prairie" reads "Prairie" on the card only. Names
+wrap and are never cut short.
 
 **Text-link CTA** — `.link-cta` (+ `.link-cta-arrow`) in `button.css`: an
 underlined Raleway 600 link with a trailing arrow, no button chrome. Colors

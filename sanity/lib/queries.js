@@ -52,7 +52,6 @@ export const GET_PLANT_LIST_PAGE_DATA_QUERY = groq`
   _type,
   pageTitle,
   metaDescription,
-  menuButtonColor,
   mainImage {
     ...,
     "palette": asset->metadata.palette,
@@ -62,13 +61,6 @@ export const GET_PLANT_LIST_PAGE_DATA_QUERY = groq`
     ...,
     "palette": asset->metadata.palette,
     "lqip": asset->metadata.lqip,
-  },
-  plantListInformation[]{
-    _type == "figure" => ${figureFields()},
-    _type == "block" => ${blockFields()},
-    _type == "imageCollection" => ${imageCollectionFields()},
-    _type == "portTextVideo" => ${videoFields()},
-    _type == "teaserSection" => ${teaserSectionFields()},
   },
   slug
 }`

@@ -1,211 +1,591 @@
 .plant-list-page-content {
-  container: plant-list-page-content / inline-size;
   overflow: clip;
   background-color: var(--oe-yellow-200);
 
-  .plant-list-header {
-    width: 100%;
+  /* Banner ----------------------------------------------------------------- */
+  --pinned-bar-height: 3rem;
 
-    .heading-display {
+  .plant-banner {
+    position: relative;
+    height: 17.5rem;
+    overflow: hidden;
+    container: plant-banner / inline-size;
+    background-color: var(--oe-grey-900);
+
+    /* Keeps the white title readable over any photo an editor picks */
+    &::after {
+      content: '';
       position: absolute;
-      padding-left: var(--sp-4);
-      margin-block: var(--sp-24) 0;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.55),
+        /* to the title's right edge */ rgb(0 0 0 / 0.5) calc(var(--sp-4) + 13.5rem),
+        rgb(0 0 0 / 0) 100%
+      );
+      pointer-events: none;
     }
 
-    .heading-title {
-      max-width: 70cqi;
+    .plant-banner-img,
+    figure {
+      position: absolute;
+      inset: 0;
+      margin: 0;
     }
 
-    .banner-img {
+    img {
       width: 100%;
-      height: 30rem;
-
-      img {
-        border-radius: 0;
-        object-fit: cover;
-        object-position: left top;
-        /* object-position: 80% 50%; */
-      }
-
-      &.mobile {
-        height: 26rem;
-      }
-
-      @container (width > 900px) {
-        order: 2;
-      }
+      height: 100%;
+      border-radius: 0;
+      object-fit: cover;
+      object-position: 50% 40%;
     }
+
+    .is-wide {
+      display: none;
+    }
+  }
+
+  .plant-banner-title {
+    position: absolute;
+    z-index: 1;
+    left: var(--sp-4);
+    bottom: 3.75rem;
+    max-width: 13.5rem;
+    margin: 0;
+    color: var(--oe-white);
+    font-size: 1.4375rem;
+    font-weight: var(--fw-400);
+    line-height: 1.1;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+
+    span {
+      display: block;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    em {
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.6em;
+      font-weight: inherit;
+    }
+  }
+
+  /* Pinned bar: holds the menu icon once the banner has scrolled away ------- */
+  .plant-pinned-bar {
+    position: fixed;
+    z-index: 40;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: var(--pinned-bar-height);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-inline: 3.75rem var(--sp-4);
+    background-color: var(--oe-green-700);
+    visibility: hidden;
+
+    span {
+      color: var(--oe-white);
+    }
+
+    &.is-pinned {
+      visibility: visible;
+    }
+  }
+
+  .plant-pinned-title {
+    font-family: var(--font-playfair-display);
+    font-size: var(--fs-md);
+  }
+
+  .plant-pinned-count {
+    margin-inline-start: auto;
+    font-size: var(--fs-xs);
   }
 
   .plant-list-layout-wrapper {
-    justify-items: center;
+    position: relative;
     min-height: 34rem;
-    padding-inline: var(--sp-4);
-    padding-block: var(--sp-6);
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'description'
-      'plant-list';
+    margin-block-start: -2.5rem;
+    padding-block-end: var(--sp-12);
+    padding-inline: var(--sp-3);
   }
 
-  .info-section {
-    grid-area: description;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 30rem;
-  }
-  .description {
-    order: 1;
-    margin-block-end: var(--sp-4);
-    padding-block-end: 0;
-    width: 100%;
-  }
-  .plant-list-container {
-    container: plant-list-container / inline-size;
-    grid-area: plant-list;
+  .plant-filter-dock {
+    position: sticky;
+    z-index: 39;
+    inset-block-start: var(--pinned-bar-height);
+    height: var(--dock-height, auto);
+    /* The held height would otherwise block clicks on the cards beneath */
+    pointer-events: none;
 
-    .btn-2 {
-      margin-inline: auto;
-      margin-block-start: var(--sp-4);
+    .plant-filters {
+      pointer-events: auto;
     }
   }
 
-  .plant-list-fieldset {
-    grid-area: filters;
+  @media (height >= 500px) {
+    .plant-filter-dock.is-pinned {
+      margin-inline: calc(-1 * var(--sp-3));
+
+      .plant-filters {
+        max-height: calc(100dvh - var(--pinned-bar-height));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        gap: var(--sp-2);
+        padding-block: var(--sp-2);
+        border-radius: 0;
+      }
+
+      .plant-search-label,
+      .plant-filters > .filter-months legend {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .plant-search input,
+      .filter-bloom,
+      .filter-more {
+        height: 2.75rem;
+        min-height: 2.75rem;
+      }
+    }
+  }
+
+  /* Very short screens, such as a phone on its side, don't pin the filters */
+  @media (height < 500px) {
+    .plant-filter-dock {
+      position: static;
+      height: auto;
+    }
+  }
+
+  /* Filter panel ----------------------------------------------------------- */
+  .plant-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+    background-color: var(--oe-surface);
+    border-radius: var(--br-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .plant-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-2);
+  }
+
+  .plant-search {
+    flex: 1 1 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+
+    input {
+      width: 100%;
+      height: 3rem;
+      padding-inline: var(--sp-5);
+      border: 1px solid var(--oe-grey-400);
+      border-radius: var(--br-pill);
+      font-size: var(--fs-sm);
+    }
+  }
+
+  .plant-search-label {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    font-weight: var(--fw-600);
+    font-size: var(--fs-xs);
+  }
+
+  .plant-search-count {
+    display: none;
+    font-weight: var(--fw-700);
+  }
+
+  .filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     border: none;
-    order: 2;
-    width: 100%;
-    background-color: var(--oe-green-200);
-    border-radius: var(--br-md);
-    margin-block-end: var(--sp-8);
-    padding-inline: var(--sp-6);
-    padding-block-start: var(--sp-3);
-    padding-block-end: var(--sp-6);
 
     legend {
-      font-size: var(--fs-lg);
+      padding: 0;
+      margin-block-end: var(--sp-2);
+      font-size: var(--fs-xs);
       font-weight: var(--fw-600);
-      margin-bottom: var(--sp-4);
-    }
-
-    .plant-list-field {
-      width: 100%;
-      min-width: 16rem;
     }
   }
 
-  .plant-count-display {
-    order: 3;
-    width: 100%;
+  .filter-chips {
     display: flex;
-    justify-content: center;
-    margin-block-end: var(--sp-2);
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
 
-  .fieldset-show-more-container {
-    display: none;
-    width: 100%;
-    justify-content: center;
-    order: 4;
+  .filter-months .filter-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 
-    .btn-2 {
-      margin-block-start: 0;
+    .filter-chip {
+      padding-inline: 0;
     }
+  }
+
+  .filter-chip,
+  .filter-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    padding-inline: var(--sp-4);
+    border: 1px solid var(--oe-grey-400);
+    border-radius: var(--br-pill);
+    background-color: var(--oe-surface);
+    /* Without a color, iOS Safari draws button text in its own blue */
+    color: var(--oe-on-surface);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* The default ring takes the text color, which is white on filled buttons */
+  .plant-filters :focus-visible,
+  .plant-sheet :focus-visible {
+    outline-color: var(--oe-secondary);
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    border-color: var(--oe-secondary);
+    background-color: var(--oe-secondary);
+    color: var(--oe-white);
+  }
+
+  .filter-bloom {
+    min-height: 3rem;
+  }
+
+  .filter-more {
+    min-height: 3rem;
+
+    &::after {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      border-inline-end: 2px solid currentColor;
+      border-block-end: 2px solid currentColor;
+      transform: translateY(-25%) rotate(45deg);
+    }
+
+    &[aria-expanded='true']::after {
+      transform: translateY(25%) rotate(225deg);
+    }
+
+    &.has-choices {
+      border-color: var(--oe-secondary);
+      font-weight: var(--fw-600);
+    }
+  }
+
+  .filter-swatch {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--oe-grey-500);
+    border-radius: 50%;
+    background-color: var(--swatch);
+
+    &[data-color='white'] {
+      --swatch: var(--oe-flower-white);
+    }
+    &[data-color='blue'] {
+      --swatch: var(--oe-flower-blue);
+    }
+    &[data-color='purple'] {
+      --swatch: var(--oe-flower-purple);
+    }
+    &[data-color='pink'] {
+      --swatch: var(--oe-flower-pink);
+    }
+    &[data-color='red'] {
+      --swatch: var(--oe-flower-red);
+    }
+    &[data-color='orange'] {
+      --swatch: var(--oe-flower-orange);
+    }
+    &[data-color='yellow'] {
+      --swatch: var(--oe-flower-yellow);
+    }
+    &[data-color='brown'] {
+      --swatch: var(--oe-flower-brown);
+    }
+    &[data-color='green'] {
+      --swatch: var(--oe-flower-green);
+    }
+  }
+
+  .plant-filters-more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--oe-outline);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Phones: month, color and habitat move into a sheet --------------------- */
+  .filter-sheet-button {
+    flex: 1;
+    min-height: 3rem;
+
+    &.has-choices {
+      border-color: var(--oe-secondary);
+      font-weight: var(--fw-600);
+    }
+  }
+
+  .plant-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--br-lg) var(--br-lg) 0 0;
+    background-color: var(--oe-surface);
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0.5);
+    }
+  }
+
+  .plant-sheet-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 90dvh;
+  }
+
+  .plant-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-3) var(--sp-4) var(--sp-1);
+
+    h2 {
+      font-size: var(--fs-xl);
+      font-weight: var(--fw-400);
+    }
+  }
+
+  .plant-sheet-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--oe-surface-muted);
+    color: var(--oe-on-surface);
+    font-size: var(--fs-lg);
+    cursor: pointer;
+  }
+
+  .plant-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    overflow-y: auto;
+    padding: var(--sp-2) var(--sp-4) var(--sp-4);
+
+    .filter-months .filter-chips {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .plant-sheet-footer {
+    display: flex;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4) max(var(--sp-5), env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--oe-outline);
+  }
+
+  .plant-sheet-show {
+    flex: 1;
+    min-height: 3rem;
+    border: none;
+    border-radius: var(--br-pill);
+    background-color: var(--oe-secondary);
+    color: var(--oe-white);
+    font-weight: var(--fw-600);
+    cursor: pointer;
+  }
+
+  @media (width < 600px) {
+    .plant-filters > .filter-months,
+    .plant-filters > .plant-filters-more,
+    .filter-more {
+      display: none;
+    }
+
+    /* The keyboard can cover the count below the panel */
+    .plant-search:focus-within .plant-search-count {
+      display: inline;
+    }
+  }
+
+  @media (width >= 600px) {
+    .plant-search-count.is-open {
+      display: inline;
+    }
+
+    .filter-sheet-button {
+      display: none;
+    }
+  }
+
+  /* Results ---------------------------------------------------------------- */
+  .plant-results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    margin-block: var(--sp-3);
+  }
+
+  .plant-count {
+    margin-inline-end: var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-700);
+  }
+
+  .filter-tag {
+    border-color: var(--oe-secondary);
+  }
+
+  .filter-clear {
+    min-height: 2.75rem;
+    padding-inline: var(--sp-3);
+    border: none;
+    color: var(--oe-on-surface);
+    font-size: var(--fs-xs);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .plant-no-matches {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+    padding-block: var(--sp-12);
+    text-align: center;
   }
 
   .plant-card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, auto));
-    justify-content: center;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
     gap: var(--sp-4);
-    height: auto;
-    align-content: start;
   }
 
   .plant-card-link {
-    width: fit-content;
-    justify-self: center;
+    display: block;
+    height: 100%;
+    border-radius: var(--br-md);
   }
 
-  @container plant-list-page-content (width > 600px) {
-    .plant-list-header {
-      .heading-title {
-        font-size: var(--fs-2xl);
-        max-width: 150cqi;
+  @media (width >= 600px) {
+    --pinned-bar-height: 3.5rem;
+
+    .plant-banner {
+      height: clamp(20rem, 34vw, 32.5rem);
+
+      &::after {
+        background: linear-gradient(
+          90deg,
+          rgb(0 0 0 / 0.55),
+          rgb(0 0 0 / 0.5) 45%,
+          rgb(0 0 0 / 0) 70%
+        );
+      }
+
+      .is-wide {
+        display: flex;
+      }
+
+      .is-narrow {
+        display: none;
       }
     }
-  }
 
-  @container plant-list-page-content (width >= 900px) {
-    .plant-list-header {
-      .heading-display {
-        padding-left: var(--sp-6);
-      }
-
-      .heading-title {
-        font-size: var(--fs-3xl);
-      }
-
-      .banner-img {
-        img {
-          object-position: 16% 80%;
-        }
-      }
+    .plant-banner-title {
+      left: 3.5cqi;
+      bottom: calc(4.5rem + 4cqi);
+      max-width: 42cqi;
+      font-size: clamp(2rem, 4.2cqi, 4.25rem);
+      line-height: 1.08;
     }
 
     .plant-list-layout-wrapper {
-      grid-template-columns: 3fr 1fr;
-      grid-template-areas: 'plant-list description';
-      gap: var(--sp-6);
-      align-items: start;
-      justify-items: start;
-      padding-block: var(--sp-12);
+      margin-block-start: -4.5rem;
+      padding-inline: var(--sp-12);
     }
 
-    .plant-list-container {
-      max-height: 60rem;
-      overflow-y: auto;
-
-      .btn-2 {
-        margin-block-start: var(--sp-12);
-      }
+    .plant-filters {
+      padding: var(--sp-6);
     }
 
-    .plant-list-fieldset {
-      margin-block-end: 0;
-      margin-inline: 0;
-      padding-block-start: var(--sp-4);
-      padding-block-end: var(--sp-4);
+    .plant-search {
+      flex: 1 1 0;
     }
+  }
+  @media (width >= 600px) and (height >= 500px) {
+    .plant-filter-dock.is-pinned {
+      margin-inline: calc(-1 * var(--sp-12));
 
-    .fieldset-show-more-container {
-      display: flex;
-    }
-
-    .grid-show-more-button {
-      display: none;
-    }
-
-    .info-section {
-      gap: var(--sp-4);
-      justify-content: start;
-
-      .description {
-        width: 100%;
-        padding-inline: 0;
-        max-width: none;
+      .plant-filters {
+        padding-inline: var(--sp-12);
       }
     }
   }
 
-  @container plant-list-page-content (width > 1400px) {
-    .plant-list-header {
-      .heading-title {
-        font-size: var(--fs-4xl);
-      }
+  /* Twelve across only once each month can be 44px wide */
+  @media (width >= 750px) {
+    .plant-filters > .filter-months .filter-chips {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--sp-1);
     }
+  }
+}
+
+/* A scroll margin alone doesn't move a card that is merely hidden behind the bars */
+html:has(.plant-list-page-content) {
+  scroll-padding-block-start: var(--pinned-offset, 0);
+}
+
+/* While pinned, the menu icon sits inside the dark bar */
+body:has(.plant-pinned-bar.is-pinned) .main-nav:not(.nav-active) .nav-icon {
+  top: 0.125rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  justify-content: center;
+
+  @media (width >= 600px) {
+    top: 0.375rem;
   }
 }

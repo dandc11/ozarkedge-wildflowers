@@ -1,25 +1,20 @@
 'use client'
 
-import { Suspense } from 'react'
+import React, { Suspense } from 'react'
 
 import PlantListGrid from './PlantListGrid'
 import PlantListSkeleton from './PlantListSkeleton'
 
 /**
  * PlantListGridWrapper component that wraps PlantListGrid with Suspense boundary
- * to handle useSearchParams() during server-side rendering and provides skeleton loading state.
+ * to handle useSearchParams() hook properly
  */
-const PlantListGridWrapper = ({ nativePlantPageData, nativePlantList, plantListInformation }) => {
-  // Calculate skeleton count based on plant list length with a reasonable default
+const PlantListGridWrapper = ({ nativePlantList, currentMonth }) => {
   const skeletonCount = nativePlantList?.length ? Math.min(nativePlantList.length, 12) : 12
 
   return (
     <Suspense fallback={<PlantListSkeleton count={skeletonCount} />}>
-      <PlantListGrid
-        nativePlantPageData={nativePlantPageData}
-        nativePlantList={nativePlantList}
-        plantListInformation={plantListInformation}
-      />
+      <PlantListGrid nativePlantList={nativePlantList} currentMonth={currentMonth} />
     </Suspense>
   )
 }

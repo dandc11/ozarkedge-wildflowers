@@ -184,7 +184,10 @@ const WorkbenchClient = () => {
         />
       </Harness>
 
-      <Harness title="Heading (with ToC circle)" note="Click the circle to open the table of contents.">
+      <Harness
+        title="Heading (with ToC circle)"
+        note="Click the circle to open the table of contents."
+      >
         <Heading
           id="wbHeading"
           headingClassName="font-bold"
@@ -217,10 +220,12 @@ const WorkbenchClient = () => {
       <Harness title="PlantImageCard">
         <PlantImageCard
           image={{ ...IMG_TALL }}
-          titleText="Hoary puccoon"
-          plantName={{ commonName: 'Hoary puccoon', botanicalName: 'Lithospermum canescens' }}
-          floweringMonths={[3, 4, 5]}
-          habitatType={['Glade', 'Woodland']}
+          plantName={{
+            commonName: ['Hoary puccoon', 'Orange puccoon'],
+            botanicalName: ['Lithospermum canescens'],
+          }}
+          floweringMonths={[3, 4, 8]}
+          habitatType={['Glade', 'Woodland', 'Grassland/Prairie', 'Savanna']}
         />
       </Harness>
 
