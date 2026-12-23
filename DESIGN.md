@@ -174,7 +174,9 @@ under it in a compact, full-width form; screens under 500px tall don't pin it.
 Under 600px, month, color and habitat move into a bottom-sheet `<dialog>`.
 
 - **Filter chip** (`.filter-chip`): a pill toggle at least 44px tall with
-  `aria-pressed`; pressed is a `--oe-secondary` fill with white text.
+  `aria-pressed`; text is `--oe-on-surface`, and pressed is a `--oe-secondary`
+  fill with white text. Set the color on any text button: iOS Safari otherwise
+  draws it blue, which is about 4:1 on white.
 - **Filter tag** (`.filter-tag`): a `--oe-secondary` outline pill that removes
   one active filter, listed beside the result count.
 - Group labels are Raleway 600, sentence case, in body color, above their chips.

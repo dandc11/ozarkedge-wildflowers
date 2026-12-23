@@ -256,6 +256,8 @@
     border: 1px solid var(--oe-grey-400);
     border-radius: var(--br-pill);
     background-color: var(--oe-surface);
+    /* Without a color, iOS Safari draws button text in its own blue */
+    color: var(--oe-on-surface);
     font-size: var(--fs-xs);
     white-space: nowrap;
     cursor: pointer;
@@ -397,6 +399,7 @@
     border: none;
     border-radius: 50%;
     background-color: var(--oe-surface-muted);
+    color: var(--oe-on-surface);
     font-size: var(--fs-lg);
     cursor: pointer;
   }
@@ -470,6 +473,7 @@
     min-height: 2.75rem;
     padding-inline: var(--sp-3);
     border: none;
+    color: var(--oe-on-surface);
     font-size: var(--fs-xs);
     text-decoration: underline;
     cursor: pointer;
