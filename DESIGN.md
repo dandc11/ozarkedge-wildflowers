@@ -192,7 +192,10 @@ margin.
   page and white in the pinned bar. Under 400px the bar's copy drops its icons.
 - **Month heading** (`.plant-month-toggle`): a toggle on `--oe-green-200` that
   shares its state with the month chips, pressed in `--oe-secondary`. The compact
-  pinned panel hides the chips while the headings are on screen as a table.
+  pinned panel hides the chips while the headings are on screen as a table. The
+  current month has a 3px `--oe-orange-600` underline.
+- **Counts row** (`.plant-cal-counts`): "Plants in bloom" is the table's first
+  row, on `--oe-green-100`. It scrolls away; only the headings stick.
 - **Bloom bar** (`.plant-cal-bar`): `--oe-green-700`, joined across consecutive
   months, rounded only at the ends of a run. With months chosen, the other bars
   are `--oe-green-300` and the chosen columns `--oe-blue-green-dark-100`.

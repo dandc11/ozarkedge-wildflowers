@@ -180,12 +180,8 @@
       outline-offset: -4px;
     }
 
-    .plant-month-count,
-    .plant-month-now {
-      font-size: var(--fs-xxs);
-      font-weight: var(--fw-500);
-      min-height: 1em;
-      line-height: 1;
+    &.is-now {
+      box-shadow: inset 0 -3px 0 var(--oe-orange-600);
     }
   }
 
@@ -227,9 +223,8 @@
       position: sticky;
       z-index: 5;
       inset-block-start: var(--pinned-offset, var(--pinned-bar-height));
-      height: 3.75rem;
-      /* Matches the "now" line under the counts, so the labels share their rows */
-      padding: 0 0 calc(var(--fs-xxs) + 2px);
+      height: 2.75rem;
+      padding: 0;
       background-color: var(--oe-green-200);
       text-align: start;
       vertical-align: middle;
@@ -247,14 +242,6 @@
       }
     }
 
-    thead th:has(.plant-month-toggle) {
-      padding: 0;
-    }
-
-    .plant-month-toggle {
-      height: 3.75rem;
-    }
-
     .plant-cal-name-col {
       width: 22%;
     }
@@ -265,16 +252,6 @@
 
     .plant-cal-botanical-col {
       display: none;
-    }
-
-    .plant-cal-counts-label {
-      display: block;
-      margin-block-start: 2px;
-      padding-inline-end: var(--sp-2);
-      font-size: var(--fs-xxs);
-      font-weight: var(--fw-500);
-      line-height: 1;
-      text-align: end;
     }
 
     tbody {
@@ -290,7 +267,7 @@
         border-block-end: 1px solid var(--oe-outline);
       }
 
-      tr:hover > * {
+      &.plant-cal-plants tr:hover > * {
         background-color: var(--oe-yellow-100);
       }
 
@@ -308,9 +285,22 @@
       }
     }
 
+    .plant-cal-counts {
+      th,
+      td {
+        height: 2.25rem;
+        background-color: var(--oe-green-100);
+        font-weight: var(--fw-600);
+      }
+
+      td {
+        text-align: center;
+      }
+    }
+
     /* Keeps a focused row from hiding under the headings */
     .plant-cal-link {
-      scroll-margin-block-start: 3.75rem;
+      scroll-margin-block-start: 2.75rem;
     }
   }
 
@@ -425,6 +415,15 @@
       margin-inline-start: 0;
     }
 
+    /* Order and the view switch sit together at the end of the results row */
+    .plant-order {
+      margin-inline-start: auto;
+
+      & + .plant-view-switch {
+        margin-inline-start: 0;
+      }
+    }
+
     /* The month headings do the chips' job while the panel is compact */
     @media (height >= 500px) {
       .plant-filter-dock.is-pinned.is-calendar .plant-filters > .filter-months {
@@ -460,12 +459,6 @@
 
       .plant-cal-inline-botanical {
         display: none;
-      }
-
-      /* The botanical column carries the label from here up. This one keeps its
-         space, so "Plant" stays level with the other headings. */
-      .plant-cal-name-col .plant-cal-counts-label {
-        visibility: hidden;
       }
     }
   }

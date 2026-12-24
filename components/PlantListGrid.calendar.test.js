@@ -33,7 +33,8 @@ const renderGrid = () => render(<PlantListGrid nativePlantList={plantList} curre
 const resultsRow = () => within(document.querySelector('.plant-results'))
 const pinnedBar = () => within(document.querySelector('.plant-pinned-bar'))
 const table = () => screen.getByRole('table', { name: 'Months each plant blooms' })
-const rows = () => within(table()).getAllByRole('row').slice(1)
+// Leaves out the headings and the "Plants in bloom" row
+const rows = () => within(table()).getAllByRole('row').slice(2)
 const rowFor = (name) =>
   rows().find((row) => within(row).queryByRole('link', { name: new RegExp(`^${name} \\(`) }))
 const heading = (month) => within(table()).getByRole('button', { name: new RegExp(`^${month},`) })
@@ -108,6 +109,22 @@ describe('PlantListGrid calendar view', () => {
 
     fireEvent.click(heading('April'))
     expect(chip('April')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('counts the plants in bloom each month in a row of its own', () => {
+    setUrl('view=calendar')
+    renderGrid()
+
+    const row = within(table()).getByRole('row', { name: /^Plants in bloom/ })
+    const counts = [...row.querySelectorAll('.plant-cal-month')].map((c) => Number(c.textContent))
+    expect(counts).toEqual(
+      Array.from(
+        { length: 12 },
+        (_, i) => plants.filter((p) => p.floweringMonths.includes(i + 1)).length,
+      ),
+    )
+    expect(heading('December')).toHaveTextContent(/^Dec$/)
+    expect(heading('December')).toHaveAccessibleName(/current month/)
   })
 
   it('shows plants that bloom in any chosen month', () => {

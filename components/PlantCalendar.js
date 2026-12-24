@@ -54,7 +54,7 @@ const Bar = ({ month, months, chosen }) =>
 const MonthToggle = ({ month, count, isPressed, isNow, onToggle, children }) => (
   <button
     type="button"
-    className="plant-month-toggle"
+    className={cx('plant-month-toggle', { 'is-now': isNow })}
     aria-pressed={isPressed}
     aria-label={`${month.fullName}, ${count} ${count === 1 ? 'plant' : 'plants'} in bloom${isNow ? ', current month' : ''}`}
     onClick={() => onToggle(month.value)}
@@ -93,30 +93,30 @@ const PlantCalendar = ({ plants, monthCounts, chosenMonths, currentMonth, onTogg
           <tr>
             <th scope="col" className="plant-cal-name-col">
               Plant
-              <span className="plant-cal-counts-label" aria-hidden="true">
-                Plants in bloom
-              </span>
             </th>
             <th scope="col" className="plant-cal-botanical-col">
               Botanical name
-              <span className="plant-cal-counts-label" aria-hidden="true">
-                Plants in bloom
-              </span>
             </th>
             {MONTHS.map((month) => (
               // The short name keeps cells from repeating the button's long label
               <th key={month.value} scope="col" aria-label={month.fullName}>
-                <MonthToggle {...toggleProps(month)}>
-                  {month.abbreviation}
-                  <span className="plant-month-count">{monthCounts.get(month.value)}</span>
-                  {/* Empty in other months, so every name and count sits at the same height */}
-                  <span className="plant-month-now">{month.value === currentMonth && 'now'}</span>
-                </MonthToggle>
+                <MonthToggle {...toggleProps(month)}>{month.abbreviation}</MonthToggle>
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="plant-cal-counts">
+          <tr>
+            <th scope="row">Plants in bloom</th>
+            <td className="plant-cal-botanical-col" />
+            {MONTHS.map(({ value }) => (
+              <td key={value} className="plant-cal-month">
+                {monthCounts.get(value)}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+        <tbody className="plant-cal-plants">
           {rows.map(({ key, slug, name, otherNames, botanicalName, months }) => (
             <tr key={key}>
               <th scope="row">
