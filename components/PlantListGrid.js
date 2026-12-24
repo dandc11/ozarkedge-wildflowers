@@ -150,7 +150,17 @@ const PlantListGrid = ({ nativePlantList, currentMonth = getCurrentMonthNumber()
           <PlantViewSwitch view={view} onChange={setView} />
         </div>
 
-        {plants.length === 0 ? (
+        {/* The calendar stays with no matches: its headings may hold focus and undo the choice */}
+        {isCalendar && (
+          <PlantCalendar
+            plants={order === 'bloom' ? sortByFirstBloom(plants) : plants}
+            monthCounts={getMonthCounts(nativePlantList, filters, currentMonth)}
+            chosenMonths={filters.bloomNow ? [currentMonth] : filters.months}
+            currentMonth={currentMonth}
+            onToggleMonth={(month) => setFilters(toggleMonth(filters, month, currentMonth))}
+          />
+        )}
+        {plants.length === 0 && (
           <div className="plant-no-matches">
             <p>No plants match all of these. Try removing a filter.</p>
             <button
@@ -161,15 +171,8 @@ const PlantListGrid = ({ nativePlantList, currentMonth = getCurrentMonthNumber()
               Clear all
             </button>
           </div>
-        ) : isCalendar ? (
-          <PlantCalendar
-            plants={order === 'bloom' ? sortByFirstBloom(plants) : plants}
-            monthCounts={getMonthCounts(nativePlantList, filters, currentMonth)}
-            chosenMonths={filters.bloomNow ? [currentMonth] : filters.months}
-            currentMonth={currentMonth}
-            onToggleMonth={(month) => setFilters(toggleMonth(filters, month, currentMonth))}
-          />
-        ) : (
+        )}
+        {!isCalendar && plants.length > 0 && (
           <ul className="plant-card-grid" role="list">
             {plants.map((plant, index) => (
               <li key={plant.slug?.current ?? index}>

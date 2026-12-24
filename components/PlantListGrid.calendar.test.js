@@ -163,11 +163,23 @@ describe('PlantListGrid calendar view', () => {
     expect(link).toHaveAccessibleName('Ashy sunflower (opens in a new tab)')
   })
 
-  it('shows the no matches message', () => {
+  it('shows the no matches message under the month headings', () => {
     setUrl('view=calendar&q=zzz')
     renderGrid()
 
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(rows()).toHaveLength(0)
     expect(screen.getByText(/No plants match all of these/)).toBeInTheDocument()
+  })
+
+  it('keeps focus on a month heading that matches nothing', () => {
+    setUrl('view=calendar')
+    renderGrid()
+    const january = heading('January')
+    january.focus()
+    fireEvent.click(january)
+
+    expect(rows()).toHaveLength(0)
+    expect(document.activeElement).toBe(january)
+    expect(january).toHaveAttribute('aria-pressed', 'true')
   })
 })
