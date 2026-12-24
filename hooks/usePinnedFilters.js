@@ -6,9 +6,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
  * panel's wrapper keeps the height it had, so the compact panel doesn't move the
  * cards and an opened "More filters" covers them.
  *
+ * @param {string} [layoutKey] - Changes when the compact panel's contents do, so
+ *   its height is measured again.
  * @returns {{barRef: Object, sentinelRef: Object, dockRef: Object, isPinned: boolean}}
  */
-const usePinnedFilters = () => {
+const usePinnedFilters = (layoutKey) => {
   const barRef = useRef(null)
   const sentinelRef = useRef(null)
   const dockRef = useRef(null)
@@ -71,7 +73,7 @@ const usePinnedFilters = () => {
       dock.style.removeProperty('--dock-height')
       root.style.removeProperty('--pinned-offset')
     }
-  }, [isPinned])
+  }, [isPinned, layoutKey])
 
   return { barRef, sentinelRef, dockRef, isPinned }
 }

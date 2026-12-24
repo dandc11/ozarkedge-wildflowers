@@ -1,0 +1,465 @@
+/* Plant index: the view switch and the bloom calendar. Page layout and filters
+   are in plant-list.css. */
+.plant-list-page-content {
+  /* base.css styles every element, so parts of a control must inherit from it */
+  .plant-view-switch *,
+  .plant-month-toggle *,
+  .plant-cal-link * {
+    color: inherit;
+    font: inherit;
+  }
+
+  /* View switch ------------------------------------------------------------ */
+  .plant-view-switch {
+    display: inline-flex;
+    gap: 2px;
+    margin-inline-start: auto;
+    padding: 2px;
+    border: 1px solid var(--oe-grey-400);
+    border-radius: var(--br-pill);
+    background-color: var(--oe-surface);
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-height: 2.75rem;
+      padding-inline: var(--sp-3);
+      border: none;
+      border-radius: var(--br-pill);
+      color: var(--oe-on-surface);
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-600);
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--oe-blue-green-dark-100);
+      }
+
+      &:focus-visible {
+        outline-color: var(--oe-secondary);
+      }
+
+      &[aria-pressed='true'] {
+        background-color: var(--oe-secondary);
+        color: var(--oe-white);
+      }
+    }
+  }
+
+  .plant-pinned-bar {
+    .plant-view-switch {
+      flex: none;
+      margin-inline-start: auto;
+      padding: 0;
+      border-color: rgb(255 255 255 / 0.6);
+      background: none;
+
+      button {
+        color: var(--oe-white);
+
+        &:hover {
+          background-color: var(--oe-green-900);
+        }
+
+        &:focus-visible {
+          outline-color: var(--oe-white);
+          outline-offset: -4px;
+        }
+
+        &[aria-pressed='true'] {
+          background-color: var(--oe-white);
+          color: var(--oe-on-surface);
+        }
+
+        &[aria-pressed='true']:focus-visible {
+          outline-color: var(--oe-secondary);
+        }
+      }
+    }
+  }
+
+  .plant-order {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+
+    select {
+      height: 2.75rem;
+      padding-inline: var(--sp-3);
+      border: 1px solid var(--oe-grey-400);
+      border-radius: var(--br-pill);
+      background-color: var(--oe-surface);
+      color: var(--oe-on-surface);
+      font-size: var(--fs-xs);
+
+      &:focus-visible {
+        outline-color: var(--oe-secondary);
+      }
+    }
+  }
+
+  /* Calendar --------------------------------------------------------------- */
+  .plant-calendar {
+    padding-block-end: var(--sp-2);
+    background-color: var(--oe-surface);
+    border-radius: var(--br-lg);
+    box-shadow: var(--shadow-md);
+
+    :focus-visible {
+      outline-color: var(--oe-secondary);
+    }
+  }
+
+  .plant-cal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    color: var(--oe-on-surface);
+    font-family: var(--font-playfair-display);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-700);
+    line-height: 1.2;
+
+    svg {
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+      color: var(--oe-secondary);
+    }
+
+    &:hover {
+      color: var(--oe-secondary);
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+    }
+
+    &:active,
+    &:active svg {
+      color: var(--oe-red-700);
+    }
+  }
+
+  .plant-cal-sub {
+    display: block;
+    margin-block-end: var(--sp-1);
+    font-size: var(--fs-xxs);
+    line-height: 1.3;
+  }
+
+  .plant-month-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: none;
+    color: var(--oe-on-surface);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-600);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--oe-green-300);
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--oe-secondary);
+      color: var(--oe-white);
+    }
+
+    /* The page's outline color would vanish against a pressed heading */
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+
+    &.is-now {
+      box-shadow: inset 0 -3px 0 var(--oe-orange-600);
+    }
+  }
+
+  .plant-cal-bar {
+    display: block;
+    height: 1rem;
+    /* Covers the grid line, so a run of months reads as one bar */
+    margin-inline-end: -1px;
+    background-color: var(--oe-green-700);
+
+    &.is-pale {
+      background-color: var(--oe-green-300);
+    }
+
+    &.is-start {
+      margin-inline-start: 4px;
+      border-start-start-radius: var(--br-pill);
+      border-end-start-radius: var(--br-pill);
+    }
+
+    &.is-end {
+      margin-inline-end: 4px;
+      border-start-end-radius: var(--br-pill);
+      border-end-end-radius: var(--br-pill);
+    }
+  }
+
+  /* Wide screens: a table ---------------------------------------------------
+     No overflow on any ancestor, or the headings stop sticking to the page. */
+  .plant-cal-table {
+    display: none;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--fs-xs);
+
+    thead th {
+      position: sticky;
+      z-index: 5;
+      inset-block-start: var(--pinned-offset, var(--pinned-bar-height));
+      height: 2.75rem;
+      padding: 0;
+      background-color: var(--oe-green-200);
+      text-align: start;
+      vertical-align: middle;
+      font-size: var(--fs-xs);
+      font-weight: var(--fw-600);
+
+      &:first-child {
+        padding-inline-start: var(--sp-4);
+        border-start-start-radius: var(--br-lg);
+      }
+
+      &:last-child,
+      &:last-child button {
+        border-start-end-radius: var(--br-lg);
+      }
+    }
+
+    .plant-cal-name-col {
+      width: 22%;
+    }
+
+    thead .plant-cal-botanical-col {
+      width: 18%;
+    }
+
+    .plant-cal-botanical-col {
+      display: none;
+    }
+
+    tbody {
+      th {
+        padding-inline: var(--sp-4) var(--sp-2);
+        text-align: start;
+        font-weight: var(--fw-400);
+        overflow-wrap: anywhere;
+      }
+
+      th,
+      td {
+        border-block-end: 1px solid var(--oe-outline);
+      }
+
+      &.plant-cal-plants tr:hover > * {
+        background-color: var(--oe-yellow-100);
+      }
+
+      td.plant-cal-botanical-col {
+        padding-inline-end: var(--sp-2);
+      }
+
+      .plant-cal-month {
+        padding: 0;
+        background-image: linear-gradient(90deg, var(--oe-grey-200) 1px, transparent 1px);
+      }
+
+      tr > .plant-cal-month.is-chosen {
+        background-color: var(--oe-blue-green-dark-100);
+      }
+    }
+
+    .plant-cal-counts {
+      th,
+      td {
+        height: 2.25rem;
+        background-color: var(--oe-green-100);
+        font-weight: var(--fw-600);
+      }
+
+      td {
+        text-align: center;
+      }
+    }
+
+    /* Keeps a focused row from hiding under the headings */
+    .plant-cal-link {
+      scroll-margin-block-start: 2.75rem;
+    }
+  }
+
+  /* Phones: a list --------------------------------------------------------- */
+  .plant-cal-months,
+  .plant-cal-strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  /* Narrow padding keeps each month button 24px wide on a 320px screen */
+  .plant-cal-months {
+    position: sticky;
+    z-index: 5;
+    inset-block-start: var(--pinned-offset, var(--pinned-bar-height));
+    padding-inline: var(--sp-1);
+    background-color: var(--oe-green-200);
+    border-radius: var(--br-lg) var(--br-lg) 0 0;
+  }
+
+  .plant-cal-phone {
+    li {
+      padding: var(--sp-1) var(--sp-1) var(--sp-3);
+      border-block-end: 1px solid var(--oe-outline);
+    }
+
+    li > .plant-cal-sub,
+    .plant-cal-item-head {
+      padding-inline: var(--sp-2);
+    }
+
+    .plant-cal-link {
+      scroll-margin-block-start: 2.75rem;
+    }
+
+    .plant-cal-bar {
+      height: 0.625rem;
+
+      &.is-start {
+        margin-inline-start: 2px;
+      }
+
+      &.is-end {
+        margin-inline-end: 2px;
+      }
+    }
+
+    .plant-cal-strip .is-chosen {
+      background-color: var(--oe-blue-green-dark-100);
+    }
+
+    .plant-cal-strip > span {
+      min-height: 0.625rem;
+    }
+  }
+
+  .plant-cal-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+
+    .plant-cal-range {
+      flex: none;
+      max-width: 45%;
+      font-size: var(--fs-xxs);
+      font-weight: var(--fw-700);
+      text-align: end;
+      text-transform: uppercase;
+    }
+  }
+
+  @media (width < 600px) {
+    .plant-pinned-title {
+      display: none;
+    }
+
+    .plant-pinned-bar {
+      gap: var(--sp-2);
+      padding-inline-end: var(--sp-2);
+    }
+
+    .plant-pinned-count {
+      margin-inline-start: 0;
+      line-height: 1.15;
+    }
+  }
+
+  /* The bar has no room for the icons beside the count */
+  @media (width < 400px) {
+    .plant-pinned-bar .plant-view-switch {
+      svg {
+        display: none;
+      }
+
+      button {
+        padding-inline: var(--sp-2);
+      }
+    }
+  }
+
+  @media (width >= 600px) {
+    .plant-cal-table {
+      display: table;
+    }
+
+    .plant-cal-phone {
+      display: none;
+    }
+
+    .plant-pinned-bar .plant-view-switch {
+      margin-inline-start: 0;
+    }
+
+    /* Order and the view switch sit together at the end of the results row */
+    .plant-order {
+      margin-inline-start: auto;
+
+      & + .plant-view-switch {
+        margin-inline-start: 0;
+      }
+    }
+
+    /* The month headings do the chips' job while the panel is compact */
+    @media (height >= 500px) {
+      .plant-filter-dock.is-pinned.is-calendar .plant-filters > .filter-months {
+        display: none;
+      }
+    }
+  }
+
+  /* Narrower tables borrow from the page margin and give names more room, so
+     words don't break and the months stay wide enough to press */
+  @media (600px <= width < 900px) {
+    .plant-calendar {
+      margin-inline: calc(var(--sp-4) - var(--sp-12));
+    }
+
+    .plant-cal-table {
+      .plant-cal-name-col {
+        width: 28%;
+      }
+
+      thead th:first-child,
+      tbody th {
+        padding-inline: var(--sp-3) var(--sp-1);
+      }
+    }
+  }
+
+  @media (width >= 1100px) {
+    .plant-cal-table {
+      .plant-cal-botanical-col {
+        display: table-cell;
+      }
+
+      .plant-cal-inline-botanical {
+        display: none;
+      }
+    }
+  }
+}

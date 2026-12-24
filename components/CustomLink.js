@@ -18,6 +18,8 @@ import { getPathFromDocType } from '../utilities/helperUtil'
  * @param {boolean} [props.scroll=true] - Whether to scroll to the top of the page on navigation (forwarded to next/link).
  * @param {string} [props.id] - Optional hash fragment id appended to the generated path (e.g. `/about#story`).
  * @param {function} [props.onClick] - Optional click handler forwarded to the underlying next/link anchor (fires for mouse and keyboard activation).
+ * @param {boolean} [props.newTab=false] - Open the page in a new tab. The caller supplies
+ *   the visible icon and the screen reader text that say so.
  *
  * @returns {ReactElement} The CustomLink component.
  * @category Components
@@ -34,6 +36,7 @@ const CustomLink = ({
   children,
   className = '',
   onClick,
+  newTab = false,
 }) => {
   const path = docType ? getPathFromDocType(docType, slug) : ''
   let fullPath = ''
@@ -50,7 +53,13 @@ const CustomLink = ({
           {children}
         </a>
       ) : ( */}
-      <Link href={fullPath} className={className} scroll={scroll} onClick={onClick}>
+      <Link
+        href={fullPath}
+        className={className}
+        scroll={scroll}
+        onClick={onClick}
+        {...(newTab && { target: '_blank', rel: 'noopener' })}
+      >
         {children}
       </Link>
       {/* )} */}
