@@ -184,6 +184,7 @@
     .plant-month-now {
       font-size: var(--fs-xxs);
       font-weight: var(--fw-500);
+      min-height: 1em;
       line-height: 1;
     }
   }
@@ -227,7 +228,8 @@
       z-index: 5;
       inset-block-start: var(--pinned-offset, var(--pinned-bar-height));
       height: 3.75rem;
-      padding: 0;
+      /* Matches the "now" line under the counts, so the labels share their rows */
+      padding: 0 0 calc(var(--fs-xxs) + 2px);
       background-color: var(--oe-green-200);
       text-align: start;
       vertical-align: middle;
@@ -243,6 +245,10 @@
       &:last-child button {
         border-start-end-radius: var(--br-lg);
       }
+    }
+
+    thead th:has(.plant-month-toggle) {
+      padding: 0;
     }
 
     .plant-month-toggle {
@@ -263,10 +269,11 @@
 
     .plant-cal-counts-label {
       display: block;
-      margin-block-start: var(--sp-1);
+      margin-block-start: 2px;
       padding-inline-end: var(--sp-2);
       font-size: var(--fs-xxs);
       font-weight: var(--fw-500);
+      line-height: 1;
       text-align: end;
     }
 
@@ -453,6 +460,12 @@
 
       .plant-cal-inline-botanical {
         display: none;
+      }
+
+      /* The botanical column carries the label from here up. This one keeps its
+         space, so "Plant" stays level with the other headings. */
+      .plant-cal-name-col .plant-cal-counts-label {
+        visibility: hidden;
       }
     }
   }

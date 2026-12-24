@@ -92,10 +92,16 @@ const PlantCalendar = ({ plants, monthCounts, chosenMonths, currentMonth, onTogg
         <thead>
           <tr>
             <th scope="col" className="plant-cal-name-col">
-              Plant<span className="plant-cal-counts-label">Plants in bloom</span>
+              Plant
+              <span className="plant-cal-counts-label" aria-hidden="true">
+                Plants in bloom
+              </span>
             </th>
             <th scope="col" className="plant-cal-botanical-col">
-              Botanical name<span className="plant-cal-counts-label">Plants in bloom</span>
+              Botanical name
+              <span className="plant-cal-counts-label" aria-hidden="true">
+                Plants in bloom
+              </span>
             </th>
             {MONTHS.map((month) => (
               // The short name keeps cells from repeating the button's long label
@@ -103,7 +109,8 @@ const PlantCalendar = ({ plants, monthCounts, chosenMonths, currentMonth, onTogg
                 <MonthToggle {...toggleProps(month)}>
                   {month.abbreviation}
                   <span className="plant-month-count">{monthCounts.get(month.value)}</span>
-                  {month.value === currentMonth && <span className="plant-month-now">now</span>}
+                  {/* Empty in other months, so every name and count sits at the same height */}
+                  <span className="plant-month-now">{month.value === currentMonth && 'now'}</span>
                 </MonthToggle>
               </th>
             ))}
