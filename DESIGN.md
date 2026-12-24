@@ -181,6 +181,29 @@ Under 600px, month, color and habitat move into a bottom-sheet `<dialog>`.
   one active filter, listed beside the result count.
 - Group labels are Raleway 600, sentence case, in body color, above their chips.
 
+**Plant calendar** (`styles/pages/plant-calendar.css`,
+`components/PlantCalendar.js`, `PlantViewSwitch.js`) — the plant index's second
+view: one row per plant, one column per month. A table from 600px, a list with a
+12-month strip below that. Between 600px and 899px it takes some of the page
+margin.
+
+- **View switch** (`.plant-view-switch`): a pill holding two `aria-pressed`
+  buttons, each with an icon and a label. Pressed is `--oe-secondary` on the
+  page and white in the pinned bar. Under 400px the bar's copy drops its icons.
+- **Month heading** (`.plant-month-toggle`): a toggle on `--oe-green-200` that
+  shares its state with the month chips, pressed in `--oe-secondary`. The compact
+  pinned panel hides the chips while the headings are on screen as a table.
+- **Bloom bar** (`.plant-cal-bar`): `--oe-green-700`, joined across consecutive
+  months, rounded only at the ends of a run. With months chosen, the other bars
+  are `--oe-green-300` and the chosen columns `--oe-blue-green-dark-100`.
+- **New-tab link** (`.plant-cal-link`): the name plus a jump-out icon, with
+  "opens in a new tab" for screen readers. Hover is `--oe-secondary` with an
+  underline; press is `--oe-red-700`.
+- Headings stick at `--pinned-offset`. Don't add `overflow` to an ancestor, or
+  they stop sticking.
+- **Target size exception:** a month heading can be narrower than 44px (24px at
+  320px wide), because twelve must fit across.
+
 **Plant card** (`styles/components/imagecard.css`, `components/PlantImageCard.js`)
 — `--oe-green-200`, photo column on the left (a plain `--oe-green-400` block
 when there is no photo). A lead name, an "also" line for other names, the same

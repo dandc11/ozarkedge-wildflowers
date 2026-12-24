@@ -9,6 +9,8 @@ import { vercelStegaCombine } from '@vercel/stega'
 import plants from '../tests/mocks/plant-index.json'
 
 import {
+  getMonthCounts,
+  sortByFirstBloom,
   EMPTY_FILTERS,
   filterPlants,
   getActiveTags,
@@ -190,5 +192,43 @@ describe('labels and options', () => {
   it('words the count', () => {
     expect(getCountLabel(67, 67, false)).toBe('67 plants')
     expect(getCountLabel(1, 67, true)).toBe('1 of 67 plants')
+  })
+})
+
+describe('calendar helpers', () => {
+  const plant = (name, floweringMonths, flowerColor = ['pink']) => ({
+    plantName: { commonName: [name], botanicalName: [name] },
+    floweringMonths,
+    flowerColor,
+  })
+  const list = [
+    plant('Aster', [9, 10]),
+    plant('Bloodroot', [3, 2], ['white']),
+    plant('Calamint', [5, 6, 12]),
+    plant('Dayflower', []),
+    plant('Elephant foot', [5]),
+  ]
+  const namesOf = (plants) => plants.map(({ plantName }) => plantName.commonName[0])
+
+  it('orders by first month, then last, with no months at the end', () => {
+    expect(namesOf(sortByFirstBloom(list))).toEqual([
+      'Bloodroot',
+      'Elephant foot',
+      'Calamint',
+      'Aster',
+      'Dayflower',
+    ])
+  })
+
+  it('counts each month from every filter except month', () => {
+    const counts = getMonthCounts(list, { ...EMPTY_FILTERS, colors: ['pink'], months: [2] }, 12)
+
+    expect(counts.get(2)).toBe(0)
+    expect(counts.get(5)).toBe(2)
+    expect(counts.get(12)).toBe(1)
+  })
+
+  it('ignores "In bloom now" when counting', () => {
+    expect(getMonthCounts(list, { ...EMPTY_FILTERS, bloomNow: true }, 12).get(3)).toBe(1)
   })
 })

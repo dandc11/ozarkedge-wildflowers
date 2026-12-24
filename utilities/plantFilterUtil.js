@@ -224,3 +224,48 @@ export const hasActiveFilters = (filters) =>
  */
 export const getCountLabel = (shown, total, isFiltered) =>
   `${isFiltered ? `${shown} of ${total}` : total} ${total === 1 ? 'plant' : 'plants'}`
+
+/**
+ * A plant's bloom months as sorted numbers, without repeats or unknown values.
+ * @param {Object} plant - A plant from the list query
+ * @returns {number[]} Month numbers 1-12
+ */
+export const getBloomMonths = (plant) =>
+  [...new Set(cleanValues(plant?.floweringMonths).map(Number))]
+    .filter((month) => MONTH_NAMES_MAP.has(month))
+    .sort((a, b) => a - b)
+
+/**
+ * Orders plants by first bloom month, then last. Ties keep the order given, which
+ * is A-Z from `filterPlants`. Plants with no months go last.
+ * @param {Array} plants - Plants from the list query
+ * @returns {Array} A new, sorted array
+ */
+export const sortByFirstBloom = (plants) => {
+  const span = (plant) => {
+    const months = getBloomMonths(plant)
+    return months.length ? [months[0], months.at(-1)] : [13, 13]
+  }
+  return [...plants].sort((a, b) => {
+    const [firstA, lastA] = span(a)
+    const [firstB, lastB] = span(b)
+    return firstA - firstB || lastA - lastB
+  })
+}
+
+/**
+ * How many plants bloom in each month, following every filter except month, so
+ * the counts stay useful while months are chosen.
+ * @param {Array} plants - Plants from the list query
+ * @param {typeof EMPTY_FILTERS} filters - The filters
+ * @param {number} currentMonth - Today's month number
+ * @returns {Map<number, number>} Month number to plant count
+ */
+export const getMonthCounts = (plants, filters, currentMonth) => {
+  const matches = filterPlants(plants, { ...filters, months: [], bloomNow: false }, currentMonth)
+  const counts = new Map([...MONTH_NAMES_MAP.keys()].map((month) => [month, 0]))
+  matches.forEach((plant) => {
+    getBloomMonths(plant).forEach((month) => counts.set(month, counts.get(month) + 1))
+  })
+  return counts
+}
